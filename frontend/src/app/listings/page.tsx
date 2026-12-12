@@ -2,10 +2,9 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 import ListingsWorkspace from "@/components/listings/ListingsWorkspace";
+import { buildApiUrl } from "@/lib/api";
 import type { ListingItem } from "@/lib/listings";
 import { fetchMyCompanyServer } from "@/lib/serverCompany";
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 async function fetchMyListingsServer(): Promise<{ listings: ListingItem[]; error: string | null }> {
   try {
@@ -15,7 +14,7 @@ async function fetchMyListingsServer(): Promise<{ listings: ListingItem[]; error
       return { listings: [], error: "Session token unavailable" };
     }
 
-    const res = await fetch(`${API_BASE_URL}/api/v1/listings/mine`, {
+    const res = await fetch(buildApiUrl("/api/v1/listings/mine"), {
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
     });

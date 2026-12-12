@@ -1,7 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
+import { buildApiUrl } from "@/lib/api";
 import type { CompanyProfile } from "@/lib/company";
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 export type ServerCompanyResult =
   | { status: "ok"; company: CompanyProfile | null }
@@ -15,7 +14,7 @@ export async function fetchMyCompanyServer(): Promise<ServerCompanyResult> {
       return { status: "unavailable", error: "Session token unavailable" };
     }
 
-    const response = await fetch(`${API_BASE_URL}/api/v1/companies/me`, {
+    const response = await fetch(buildApiUrl("/api/v1/companies/me"), {
       headers: {
         Authorization: `Bearer ${token}`,
       },

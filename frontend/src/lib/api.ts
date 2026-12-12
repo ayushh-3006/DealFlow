@@ -1,4 +1,16 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+function normalizeApiOrigin(rawUrl: string): string {
+  const trimmed = rawUrl.trim().replace(/\/+$/, "");
+  return trimmed.replace(/\/api\/v1$/i, "");
+}
+
+export const API_ORIGIN = normalizeApiOrigin(
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
+);
+
+export function buildApiUrl(path: string): string {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  return `${API_ORIGIN}${normalizedPath}`;
+}
 
 export interface ValidationFieldError {
   field: string;
@@ -33,7 +45,7 @@ export async function apiFetch<T>(path: string, options: ApiRequestOptions = {})
     requestHeaders.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(buildApiUrl(path), {
     ...rest,
     headers: requestHeaders,
   });
