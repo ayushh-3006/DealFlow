@@ -107,7 +107,7 @@ export default function ListingsWorkspace({
       if (err instanceof ApiError) {
         setAiError(`${err.message} (HTTP ${err.status})`);
       } else {
-        setAiError("Could not reach AI intake service. You can use Manual Entry below.");
+        setAiError("Could not reach the text organizer right now. You can use Fill Form below.");
       }
     } finally {
       setExtracting(false);
@@ -237,39 +237,39 @@ export default function ListingsWorkspace({
     <div className="min-h-dvh bg-[#060608] text-[#f5f5f7]">
       <WorkspaceHeader active="listings" />
 
-      <main className="mx-auto max-w-5xl space-y-8 px-6 py-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-indigo-300">
+      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:space-y-8 sm:px-6 sm:py-10">
+        <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <p className="break-words text-xs font-semibold uppercase tracking-widest text-indigo-300">
               {company.name} · Needs &amp; Offers
             </p>
-            <h1 className="mt-1.5 text-3xl font-semibold tracking-tight">
-              Manage Business Requirements &amp; Offerings
+            <h1 className="mt-1.5 text-2xl font-semibold tracking-tight sm:text-3xl">
+              What Your Business Needs &amp; Offers
             </h1>
             <p className="mt-1 text-sm text-white/60">
-              Enabled purposes: {company.purposes.join(", ")}. Extract structured drafts with AI
-              or enter listings manually — nothing is saved until you confirm.
+              Describe what you need or offer in plain words to create drafts, or fill in the form
+              directly. Nothing is saved until you confirm.
             </p>
           </div>
 
-          <div className="inline-flex rounded-xl border border-white/10 bg-[#0e0e12] p-1">
+          <div className="inline-flex w-full rounded-xl border border-white/10 bg-[#0e0e12] p-1 sm:w-auto">
             <button
               type="button"
               onClick={() => setMode("ai")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+              className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition sm:flex-initial ${
                 mode === "ai" ? "bg-white text-black" : "text-white/70 hover:text-white"
               }`}
             >
-              <Sparkles size={13} /> AI Intake
+              <Sparkles size={13} /> Describe Requirement
             </button>
             <button
               type="button"
               onClick={() => setMode("manual")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+              className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition sm:flex-initial ${
                 mode === "manual" ? "bg-white text-black" : "text-white/70 hover:text-white"
               }`}
             >
-              <PackagePlus size={13} /> Manual Entry
+              <PackagePlus size={13} /> Fill Form
             </button>
           </div>
         </div>
@@ -294,12 +294,13 @@ export default function ListingsWorkspace({
 
         {mode === "ai" ? (
           <section className="space-y-6">
-            <div className="rounded-2xl border border-white/10 bg-[#0e0e12] p-6">
+            <div className="rounded-2xl border border-white/10 bg-[#0e0e12] p-4 sm:p-6">
               <label htmlFor="ai-intake-text" className="block text-sm font-semibold">
-                Describe what your business needs or offers in plain English
+                Tell us what your business needs or offers
               </label>
               <p className="mt-1 text-xs text-white/55">
-                You can describe one NEED, one OFFER, or both in a single paragraph.
+                Include quantities, budget, delivery area, and required certifications if you know
+                them. You can list both a need and an offer in one paragraph.
               </p>
               <textarea
                 id="ai-intake-text"
@@ -321,7 +322,7 @@ export default function ListingsWorkspace({
                     onClick={() => setMode("manual")}
                     className="rounded-lg border border-amber-300/40 bg-amber-400/15 px-3 py-1.5 font-semibold text-amber-100 hover:bg-amber-400/25"
                   >
-                    Switch to Manual Entry
+                    Switch to Fill Form
                   </button>
                 </div>
               )}
@@ -331,15 +332,15 @@ export default function ListingsWorkspace({
                   type="button"
                   disabled={extracting}
                   onClick={() => void handleExtract()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-white/90 disabled:opacity-60"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-white/90 disabled:opacity-60 sm:w-auto"
                 >
                   {extracting ? (
                     <>
-                      <Loader2 size={15} className="animate-spin" /> Extracting structured fields...
+                      <Loader2 size={15} className="animate-spin" /> Organizing details...
                     </>
                   ) : (
                     <>
-                      <Sparkles size={15} /> Extract NEED / OFFER Drafts
+                      <Sparkles size={15} /> Organize Into Drafts
                     </>
                   )}
                 </button>
@@ -349,7 +350,7 @@ export default function ListingsWorkspace({
             {ambiguities.length > 0 && (
               <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-4 text-xs text-amber-200">
                 <div className="flex items-center gap-1.5 font-semibold">
-                  <AlertTriangle size={14} /> Ambiguities / Missing Info Detected
+                  <AlertTriangle size={14} /> Details to double-check
                 </div>
                 <ul className="mt-1.5 list-disc space-y-1 pl-5">
                   {ambiguities.map((item) => (
@@ -362,7 +363,7 @@ export default function ListingsWorkspace({
             {drafts.map((draft, index) => (
               <DraftEditorCard
                 key={draft.localId}
-                heading={`Extracted Draft #${index + 1}`}
+                heading={`Review Draft #${index + 1}`}
                 draft={draft}
                 allowedTypes={allowedTypes}
                 errors={draftErrors[draft.localId] ?? {}}
@@ -377,7 +378,7 @@ export default function ListingsWorkspace({
           </section>
         ) : (
           <DraftEditorCard
-            heading="Create Listing Manually"
+            heading="Add What You Need or Offer"
             draft={manualDraft}
             allowedTypes={allowedTypes}
             errors={draftErrors[manualDraft.localId] ?? {}}
@@ -388,24 +389,24 @@ export default function ListingsWorkspace({
         )}
 
         {/* Saved company listings */}
-        <section className="rounded-2xl border border-white/10 bg-[#0e0e12] p-6">
+        <section className="rounded-2xl border border-white/10 bg-[#0e0e12] p-4 sm:p-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Your Company Listings ({listings.length})</h2>
+            <h2 className="text-lg font-semibold">Saved Needs &amp; Offers ({listings.length})</h2>
           </div>
 
           {listings.length === 0 ? (
             <p className="mt-3 text-sm text-white/55">
-              No listings created yet. Use AI Intake or Manual Entry above to post your first NEED
-              or OFFER.
+              You have not added any needs or offers yet. Describe what you are looking for or fill
+              in the form above to get started.
             </p>
           ) : (
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               {listings.map((item) => (
                 <article
                   key={item.id}
-                  className="flex flex-col justify-between rounded-xl border border-white/10 bg-[#15151b] p-4"
+                  className="flex min-w-0 flex-col justify-between rounded-xl border border-white/10 bg-[#15151b] p-4"
                 >
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
@@ -424,8 +425,8 @@ export default function ListingsWorkspace({
                         {item.isActive ? "Active" : "Inactive"}
                       </span>
                     </div>
-                    <h3 className="mt-2 font-semibold text-white">{item.title}</h3>
-                    <p className="mt-1 text-xs leading-relaxed text-white/65">{item.description}</p>
+                    <h3 className="mt-2 break-words font-semibold text-white">{item.title}</h3>
+                    <p className="mt-1 break-words text-xs leading-relaxed text-white/65">{item.description}</p>
                     <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-white/55">
                       <span>{item.category}</span>
                       {item.quantityValue && item.quantityUnit && (
@@ -484,7 +485,7 @@ function DraftEditorCard({
   const isSaved = Boolean(draft.savedId);
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#0e0e12] p-6">
+    <div className="rounded-2xl border border-white/10 bg-[#0e0e12] p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-base font-semibold">{heading}</h3>
@@ -507,7 +508,7 @@ function DraftEditorCard({
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="block text-xs font-medium text-white/80">Listing Type *</label>
+          <label className="block text-xs font-medium text-white/80">What Is This? *</label>
           <select
             disabled={isSaved}
             value={draft.type}
@@ -516,7 +517,8 @@ function DraftEditorCard({
           >
             {(["NEED", "OFFER"] as ListingType[]).map((t) => (
               <option key={t} value={t} disabled={!allowedTypes.includes(t)}>
-                {t} {!allowedTypes.includes(t) ? "(Not enabled for your purpose)" : ""}
+                {t === "NEED" ? "What You Need (NEED)" : "What You Offer (OFFER)"}{" "}
+                {!allowedTypes.includes(t) ? "(Enable this role in profile)" : ""}
               </option>
             ))}
           </select>
@@ -562,7 +564,7 @@ function DraftEditorCard({
         </div>
 
         {/* Quantity */}
-        <div className="grid grid-cols-3 gap-2 sm:col-span-2">
+        <div className="grid grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-3 sm:gap-2">
           <div>
             <label className="block text-xs font-medium text-white/80">Quantity</label>
             <input
@@ -617,9 +619,9 @@ function DraftEditorCard({
         </div>
 
         {/* MOQ */}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-2">
           <div>
-            <label className="block text-xs font-medium text-white/80">MOQ Value</label>
+            <label className="block text-xs font-medium text-white/80">Min. Order Quantity (MOQ)</label>
             <input
               disabled={isSaved}
               type="number"
@@ -635,7 +637,7 @@ function DraftEditorCard({
             )}
           </div>
           <div>
-            <label className="block text-xs font-medium text-white/80">MOQ Unit</label>
+            <label className="block text-xs font-medium text-white/80">Min. Order Unit</label>
             <select
               disabled={isSaved}
               value={draft.minOrderUnit}
@@ -656,7 +658,7 @@ function DraftEditorCard({
         </div>
 
         {/* Price range */}
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-2">
           <div>
             <label className="block text-xs font-medium text-white/80">Min INR</label>
             <input
@@ -712,7 +714,7 @@ function DraftEditorCard({
 
         <div>
           <label className="block text-xs font-medium text-white/80">
-            Regions (comma-separated)
+            Delivery Areas (comma-separated)
           </label>
           <input
             disabled={isSaved}
@@ -749,7 +751,7 @@ function DraftEditorCard({
             type="button"
             disabled={saving}
             onClick={onSave}
-            className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-white/90 disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-white/90 disabled:opacity-60 sm:w-auto"
           >
             {saving ? (
               <>

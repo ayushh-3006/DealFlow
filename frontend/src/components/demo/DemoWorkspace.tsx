@@ -180,17 +180,17 @@ export default function DemoWorkspace() {
 
   return (
     <div className="min-h-dvh bg-[#060608] text-[#f5f5f7]">
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#060608]/85 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-4">
-            <Link href="/" className="inline-flex items-center gap-2 font-bold text-white">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#060608]/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-4">
+            <Link href="/" className="inline-flex shrink-0 items-center gap-2 font-bold text-white">
               <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-white text-black">
                 <Handshake size={13} />
               </span>
               DealFlow
             </Link>
-            <span className="rounded-full border border-indigo-400/40 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-200">
-              Reviewer Demo Sandbox
+            <span className="rounded-full border border-indigo-400/40 bg-indigo-500/15 px-2.5 py-0.5 text-[10.5px] font-semibold text-indigo-200 sm:text-[11px]">
+              Interactive Demo
             </span>
           </div>
 
@@ -199,19 +199,19 @@ export default function DemoWorkspace() {
               type="button"
               disabled={resetting || loading}
               onClick={() => void handleReset()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-white/85 hover:bg-white/10 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-white/85 hover:bg-white/10 disabled:opacity-50 sm:px-3 sm:text-xs"
             >
               <RotateCcw size={12} className={resetting ? "animate-spin" : ""} /> Reset Demo
             </button>
             <Link
               href="/sign-up"
-              className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-black hover:bg-white/90"
+              className="rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-semibold text-black hover:bg-white/90 sm:px-3 sm:text-xs"
             >
               Sign Up
             </Link>
             <Link
               href="/"
-              className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-medium text-white/75 hover:bg-white/10"
+              className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1.5 text-[11px] font-medium text-white/75 hover:bg-white/10 sm:px-3 sm:text-xs"
             >
               <ArrowLeft size={12} /> Exit Demo
             </Link>
@@ -219,41 +219,44 @@ export default function DemoWorkspace() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-10">
         {/* Sandbox isolation notice + Reviewer Walkthrough */}
-        <section className="rounded-2xl border border-indigo-400/30 bg-indigo-500/[0.07] p-5">
+        <section className="rounded-2xl border border-indigo-400/30 bg-indigo-500/[0.07] p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
-                HACKNOVA 2026 · Isolated Reviewer Walkthrough
+                Sample Business Walkthrough
               </div>
-              <h1 className="mt-1 text-2xl font-semibold text-white">
-                Sharma Foods (Fictional Demo Company)
+              <h1 className="mt-1 text-xl font-semibold text-white sm:text-2xl">
+                Sharma Foods (Sample Business)
               </h1>
               <p className="mt-1 text-xs leading-relaxed text-white/75">
                 {workspace?.disclaimer ??
-                  "Isolated synthetic demo workspace. Actions stay in your temporary demo session and never affect real users or database records."}
+                  "This temporary demo uses sample business data. Any requests you send or respond to stay private to your browser session."}
               </p>
             </div>
           </div>
 
           <div className="mt-4 grid gap-3 text-xs sm:grid-cols-3">
             <div className="rounded-xl border border-white/10 bg-[#0e0e12]/90 p-3">
-              <strong className="text-emerald-300">1. Match (Narmada Flexipack)</strong>
+              <strong className="text-emerald-300">1. Match: Narmada Flexipack</strong>
               <p className="mt-1 text-white/65">
-                Meets FSSAI, serves Madhya Pradesh, MOQ 10k ≤ 20k, and ₹2.8–₹5.5 overlaps ₹2.5–₹4.0.
+                Has FSSAI certification, serves Madhya Pradesh, 10k minimum order fits 20k need,
+                and ₹2.8–₹5.5 overlaps ₹2.5–₹4.0.
               </p>
             </div>
             <div className="rounded-xl border border-white/10 bg-[#0e0e12]/90 p-3">
-              <strong className="text-red-300">2. Excluded (Coastal Pack)</strong>
+              <strong className="text-red-300">2. Not Matched: Coastal Pack</strong>
               <p className="mt-1 text-white/65">
-                Fails FSSAI certification, serves South India only, and 50k MOQ exceeds 20k demand.
+                Missing FSSAI certification, serves South India only, and 50k minimum order is too
+                high for a 20k need.
               </p>
             </div>
             <div className="rounded-xl border border-white/10 bg-[#0e0e12]/90 p-3">
-              <strong className="text-indigo-300">3. Try Connections &amp; Inbox</strong>
+              <strong className="text-indigo-300">3. Try Connecting</strong>
               <p className="mt-1 text-white/65">
-                Send an edited intro to Narmada Flexipack, or accept/decline Malwa Crunch in Inbox.
+                Send an edited introduction to Narmada Flexipack, or accept/decline Malwa Crunch in
+                the Connections tab.
               </p>
             </div>
           </div>
@@ -263,16 +266,16 @@ export default function DemoWorkspace() {
         <div className="flex flex-wrap gap-2 border-b border-white/10 pb-3">
           {(
             [
-              { key: "matches", label: "Matches & Exclusions" },
+              { key: "matches", label: "Matches & Non-Matches" },
               {
                 key: "connections",
-                label: `Inbox & Sent (${
+                label: `Connections (${
                   (workspace?.inboxConnections.length ?? 0) +
                   (workspace?.sentConnections.length ?? 0)
                 })`,
               },
-              { key: "profile", label: "Profile & Trust" },
-              { key: "evaluation", label: "Synthetic Evaluation" },
+              { key: "profile", label: "Business Info" },
+              { key: "evaluation", label: "Sample Results" },
             ] as { key: DemoTab; label: string }[]
           ).map((item) => (
             <button
@@ -342,7 +345,7 @@ export default function DemoWorkspace() {
               <div className="space-y-6">
                 <section className="space-y-4">
                   <h2 className="text-lg font-semibold">
-                    Eligible Matches ({workspace.matches.eligibleMatches.length})
+                    Matching Businesses ({workspace.matches.eligibleMatches.length})
                   </h2>
                   {workspace.matches.eligibleMatches.map((match) => {
                     const key = `${match.sourceListing.id}::${match.targetListing.id}`;
@@ -356,14 +359,14 @@ export default function DemoWorkspace() {
                     return (
                       <article
                         key={key}
-                        className="rounded-2xl border border-white/10 bg-[#0e0e12] p-5"
+                        className="min-w-0 rounded-2xl border border-white/10 bg-[#0e0e12] p-4 sm:p-5"
                       >
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div>
                             <span className="rounded-full border border-indigo-400/35 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-200">
                               {match.direction === "NEED_TO_OFFER"
-                                ? "Your NEED → Partner OFFER"
-                                : "Your OFFER → Partner NEED"}
+                                ? "Your Need → Their Offer"
+                                : "Your Offer → Their Need"}
                             </span>
                             <h3 className="mt-2 text-lg font-semibold text-white">
                               {match.targetCompany.name}
@@ -419,11 +422,11 @@ export default function DemoWorkspace() {
                                 className="w-full rounded-lg border border-white/15 bg-[#0e0e12] p-2.5 text-xs text-white"
                               />
                               {introError && <p className="text-xs text-red-300">{introError}</p>}
-                              <div className="flex justify-end gap-2">
+                              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                                 <button
                                   type="button"
                                   onClick={() => setComposingKey(null)}
-                                  className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/75"
+                                  className="w-full rounded-lg border border-white/15 px-3 py-2 text-xs text-white/75 sm:w-auto sm:py-1.5"
                                 >
                                   Cancel
                                 </button>
@@ -431,7 +434,7 @@ export default function DemoWorkspace() {
                                   type="button"
                                   disabled={submitting}
                                   onClick={() => void handleSend(match)}
-                                  className="inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-1.5 text-xs font-semibold text-black"
+                                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-black sm:w-auto sm:py-1.5"
                                 >
                                   <Send size={12} /> {submitting ? "Sending..." : "Send Demo Request"}
                                 </button>
@@ -441,7 +444,7 @@ export default function DemoWorkspace() {
                             <button
                               type="button"
                               onClick={() => openComposer(match)}
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-black hover:bg-white/90"
+                              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-black hover:bg-white/90 sm:w-auto sm:py-2"
                             >
                               <Sparkles size={12} /> Send Connection Request
                             </button>
@@ -454,16 +457,16 @@ export default function DemoWorkspace() {
 
                 <section className="space-y-4">
                   <h2 className="text-lg font-semibold">
-                    Excluded Near-Misses ({workspace.matches.excludedMatches.length})
+                    Why These Companies Were Not Matched ({workspace.matches.excludedMatches.length})
                   </h2>
                   <div className="grid gap-4 sm:grid-cols-2">
                     {workspace.matches.excludedMatches.map((ex) => (
                       <article
                         key={`${ex.sourceListing.id}::${ex.targetListing.id}`}
-                        className="rounded-2xl border border-red-400/20 bg-[#0e0e12] p-5"
+                        className="min-w-0 rounded-2xl border border-red-400/20 bg-[#0e0e12] p-4 sm:p-5"
                       >
                         <span className="inline-flex items-center gap-1 rounded-full border border-red-400/35 bg-red-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-red-200">
-                          <ShieldAlert size={11} /> Excluded · {ex.primaryFailedConstraint}
+                          <ShieldAlert size={11} /> Not Matched · {ex.primaryFailedConstraint}
                         </span>
                         <h3 className="mt-2 font-semibold text-white">{ex.targetCompany.name}</h3>
                         <p className="text-xs text-white/55">{ex.targetListing.title}</p>
@@ -501,16 +504,16 @@ export default function DemoWorkspace() {
                       key={conn.id}
                       className="rounded-2xl border border-white/10 bg-[#0e0e12] p-4 text-xs"
                     >
-                      <div className="flex items-center justify-between">
-                        <strong className="text-sm text-white">{conn.senderCompany.name}</strong>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <strong className="break-words text-sm text-white">{conn.senderCompany.name}</strong>
                         <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 font-semibold">
                           {conn.status} · {conn.matchScore}%
                         </span>
                       </div>
-                      <p className="mt-1 text-white/60">
+                      <p className="mt-1 break-words text-white/60">
                         {conn.sourceListing.title} → {conn.targetListing.title}
                       </p>
-                      <p className="mt-2 rounded-lg bg-[#15151b] p-2.5 text-white/85">
+                      <p className="mt-2 break-words rounded-lg bg-[#15151b] p-2.5 text-white/85">
                         {conn.introMessage}
                       </p>
                       {conn.status === "PENDING" && (
@@ -552,16 +555,16 @@ export default function DemoWorkspace() {
                         key={conn.id}
                         className="rounded-2xl border border-white/10 bg-[#0e0e12] p-4 text-xs"
                       >
-                        <div className="flex items-center justify-between">
-                          <strong className="text-sm text-white">{conn.receiverCompany.name}</strong>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <strong className="break-words text-sm text-white">{conn.receiverCompany.name}</strong>
                           <span className="rounded-full border border-amber-400/35 bg-amber-500/10 px-2.5 py-0.5 font-semibold text-amber-200">
                             {conn.status} · {conn.matchScore}%
                           </span>
                         </div>
-                        <p className="mt-1 text-white/60">
+                        <p className="mt-1 break-words text-white/60">
                           {conn.sourceListing.title} → {conn.targetListing.title}
                         </p>
-                        <p className="mt-2 rounded-lg bg-[#15151b] p-2.5 text-white/85">
+                        <p className="mt-2 break-words rounded-lg bg-[#15151b] p-2.5 text-white/85">
                           {conn.introMessage}
                         </p>
                       </article>
@@ -572,11 +575,11 @@ export default function DemoWorkspace() {
             )}
 
             {tab === "profile" && (
-              <section className="space-y-4 rounded-2xl border border-white/10 bg-[#0e0e12] p-6">
+              <section className="space-y-4 rounded-2xl border border-white/10 bg-[#0e0e12] p-4 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-300">
-                      <Building2 size={14} /> Synthetic Company &amp; Trust Indicators
+                      <Building2 size={14} /> Sample Business Information
                     </div>
                     <h2 className="mt-1 text-xl font-semibold">{workspace.company.name}</h2>
                     <p className="text-xs text-white/60">
@@ -585,8 +588,8 @@ export default function DemoWorkspace() {
                       {workspace.company.yearsActive} yrs active
                     </p>
                   </div>
-                  <span className="rounded-full border border-amber-400/35 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold text-amber-200">
-                    {workspace.trustIndicators.certifications.verificationStatus}
+                  <span className="max-w-full rounded-full border border-amber-400/35 bg-amber-500/10 px-3 py-1 text-[10px] font-semibold text-amber-200 sm:text-[11px]">
+                    Self-Reported · Not Verified
                   </span>
                 </div>
 
@@ -621,9 +624,9 @@ export default function DemoWorkspace() {
             )}
 
             {tab === "evaluation" && (
-              <section className="space-y-4 rounded-2xl border border-white/10 bg-[#0e0e12] p-6">
+              <section className="space-y-4 rounded-2xl border border-white/10 bg-[#0e0e12] p-4 sm:p-6">
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-300">
-                  <BarChart3 size={14} /> Reproducible Synthetic Evaluation
+                  <BarChart3 size={14} /> Sample Match Results
                 </div>
                 <p className="flex items-center gap-2 text-xs text-amber-200">
                   <AlertTriangle size={14} className="shrink-0" />
@@ -631,19 +634,19 @@ export default function DemoWorkspace() {
                 </p>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <div className="rounded-xl border border-white/10 bg-[#15151b] p-4">
-                    <div className="text-xs text-white/50">Precision@5</div>
+                    <div className="text-xs text-white/50">Top-5 Accuracy</div>
                     <div className="mt-1 text-2xl font-semibold text-emerald-300">
                       {(workspace.evaluationSummary.precisionAt5 * 100).toFixed(0)}%
                     </div>
                   </div>
                   <div className="rounded-xl border border-white/10 bg-[#15151b] p-4">
-                    <div className="text-xs text-white/50">Constraint Accuracy</div>
+                    <div className="text-xs text-white/50">Rule Check Accuracy</div>
                     <div className="mt-1 text-2xl font-semibold text-emerald-300">
                       {(workspace.evaluationSummary.constraintAccuracy * 100).toFixed(0)}%
                     </div>
                   </div>
                   <div className="rounded-xl border border-white/10 bg-[#15151b] p-4">
-                    <div className="text-xs text-white/50">Exclusions Verified</div>
+                    <div className="text-xs text-white/50">Filtered Correctly</div>
                     <div className="mt-1 text-2xl font-semibold text-white">
                       {workspace.evaluationSummary.correctExclusionDecisions}/
                       {workspace.evaluationSummary.totalExpectedExclusions}

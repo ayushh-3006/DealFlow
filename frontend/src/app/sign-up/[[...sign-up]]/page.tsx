@@ -23,19 +23,24 @@ export default function SignUpPage() {
   return (
     <AuthShell
       title="Create your account"
-      subtitle="Start matching with verified B2B partners"
+      subtitle="Sign up with Google or email to find the right business partners"
       switchText="Already have an account?"
       switchHref="/sign-in"
-      switchLabel="Log in"
+      switchLabel="Sign in"
     >
       {publishableKey ? (
-        <Suspense fallback={<SignUpFallback />}>
-          <SignUp
-            fallbackRedirectUrl="/dashboard"
-            signInUrl="/sign-in"
-            appearance={{ theme: dark, ...clerkAppearance }}
-          />
-        </Suspense>
+        <>
+          <Suspense fallback={<SignUpFallback />}>
+            <SignUp
+              fallbackRedirectUrl="/dashboard"
+              signInUrl="/sign-in"
+              appearance={{ theme: dark, ...clerkAppearance }}
+            />
+          </Suspense>
+          <p className="mt-3 text-xs text-white/55">
+            Minimum password length: 6 characters (use Google sign-up or email and password).
+          </p>
+        </>
       ) : (
         <div
           role="status"

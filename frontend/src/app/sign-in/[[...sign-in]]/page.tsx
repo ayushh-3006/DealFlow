@@ -23,7 +23,7 @@ export default function SignInPage() {
   return (
     <AuthShell
       title="Welcome back"
-      subtitle="Log in to your DealFlow workspace"
+      subtitle="Sign in to your DealFlow account"
       switchText="New here?"
       switchHref="/sign-up"
       switchLabel="Create an account"

@@ -141,16 +141,17 @@ export default function ConnectionsWorkspace({ company }: { company: CompanyProf
     <div className="min-h-dvh bg-[#060608] text-[#f5f5f7]">
       <WorkspaceHeader active="connections" />
 
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-indigo-300">
-              {company.name} · B2B Introductions
+      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-10">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <p className="break-words text-xs font-semibold uppercase tracking-widest text-indigo-300">
+              {company.name} · Connect With a Business
             </p>
-            <h1 className="mt-1.5 text-3xl font-semibold tracking-tight">Connections &amp; Inbox</h1>
+            <h1 className="mt-1.5 text-2xl font-semibold tracking-tight sm:text-3xl">
+              Connection Requests
+            </h1>
             <p className="mt-1 text-sm text-white/60">
-              Review incoming introductions with their saved match explanations, or track your sent
-              requests.
+              Review incoming requests with why you matched, or track connection requests you sent.
             </p>
           </div>
 
@@ -258,12 +259,12 @@ export default function ConnectionsWorkspace({ company }: { company: CompanyProf
         ) : items.length === 0 ? (
           <div className="rounded-2xl border border-white/10 bg-[#0e0e12] p-8 text-center">
             <h2 className="text-lg font-semibold">
-              {tab === "inbox" ? "No incoming connection requests" : "No sent connection requests"}
+              {tab === "inbox" ? "No incoming connection requests yet" : "No sent connection requests yet"}
             </h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-white/60">
               {tab === "inbox"
-                ? "When eligible partners send you an introduction, it will appear here with the saved match snapshot."
-                : "Discover eligible matches and send a tailored business introduction."}
+                ? "When a matching business sends you a connection request, it will appear here with the match reasons."
+                : "Find matching businesses and send a short introduction note to connect."}
             </p>
             <Link
               href="/matches"
@@ -285,10 +286,10 @@ export default function ConnectionsWorkspace({ company }: { company: CompanyProf
               return (
                 <article
                   key={item.id}
-                  className="rounded-2xl border border-white/10 bg-[#0e0e12] p-5 sm:p-6"
+                  className="min-w-0 rounded-2xl border border-white/10 bg-[#0e0e12] p-4 sm:p-6"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span
                           className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusBadge(
@@ -298,15 +299,15 @@ export default function ConnectionsWorkspace({ company }: { company: CompanyProf
                           {item.status}
                         </span>
                         <span className="rounded-full border border-emerald-400/35 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
-                          {item.matchScore}% Match Snapshot
+                          {item.matchScore}% Match Score
                         </span>
                       </div>
 
-                      <h3 className="mt-2.5 flex items-center gap-2 text-lg font-semibold text-white">
-                        <Building2 size={16} className="text-indigo-300" />
-                        {partner.name}
+                      <h3 className="mt-2.5 flex items-center gap-2 break-words text-lg font-semibold text-white">
+                        <Building2 size={16} className="shrink-0 text-indigo-300" />
+                        <span className="min-w-0 break-words">{partner.name}</span>
                       </h3>
-                      <p className="text-xs text-white/60">
+                      <p className="break-words text-xs text-white/60">
                         {partner.industry} · {partner.city}, {partner.state} ·{" "}
                         {partner.certifications.length > 0
                           ? `Listed certs (Self-reported): ${partner.certifications.join(", ")}`
@@ -314,7 +315,7 @@ export default function ConnectionsWorkspace({ company }: { company: CompanyProf
                       </p>
                     </div>
 
-                    <div className="text-right text-[11px] text-white/45">
+                    <div className="shrink-0 text-left text-[11px] text-white/45 sm:text-right">
                       <div>Sent {new Date(item.createdAt).toLocaleString("en-IN")}</div>
                       {item.updatedAt !== item.createdAt && (
                         <div>Updated {new Date(item.updatedAt).toLocaleString("en-IN")}</div>
@@ -347,7 +348,7 @@ export default function ConnectionsWorkspace({ company }: { company: CompanyProf
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-white/50">
                       Introduction Message
                     </div>
-                    <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-white/85">
+                    <p className="mt-1 break-words whitespace-pre-wrap text-xs leading-relaxed text-white/85">
                       {item.introMessage}
                     </p>
                   </div>
@@ -356,7 +357,7 @@ export default function ConnectionsWorkspace({ company }: { company: CompanyProf
                   {explanations.length > 0 && (
                     <div className="mt-4">
                       <div className="text-xs font-semibold text-white/75">
-                        Saved Match Reasons
+                        Why This Is a Match
                       </div>
                       <ul className="mt-1.5 space-y-1">
                         {explanations.map((reason) => (
@@ -370,12 +371,12 @@ export default function ConnectionsWorkspace({ company }: { company: CompanyProf
                   )}
 
                   {canRespond && (
-                    <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-white/10 pt-4">
+                    <div className="mt-5 flex flex-col-reverse gap-2 border-t border-white/10 pt-4 sm:flex-row sm:flex-wrap sm:justify-end">
                       <button
                         type="button"
                         disabled={respondingId === item.id}
                         onClick={() => void handleRespond(item, "DECLINED")}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-red-400/35 bg-red-500/10 px-4 py-2 text-xs font-semibold text-red-200 hover:bg-red-500/20 disabled:opacity-50"
+                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-red-400/35 bg-red-500/10 px-4 py-2.5 text-xs font-semibold text-red-200 hover:bg-red-500/20 disabled:opacity-50 sm:w-auto sm:py-2"
                       >
                         <X size={13} /> Decline
                       </button>
@@ -383,7 +384,7 @@ export default function ConnectionsWorkspace({ company }: { company: CompanyProf
                         type="button"
                         disabled={respondingId === item.id}
                         onClick={() => void handleRespond(item, "ACCEPTED")}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-black hover:bg-white/90 disabled:opacity-50"
+                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-black hover:bg-white/90 disabled:opacity-50 sm:w-auto sm:py-2"
                       >
                         {respondingId === item.id ? (
                           <Loader2 size={13} className="animate-spin" />
@@ -399,7 +400,7 @@ export default function ConnectionsWorkspace({ company }: { company: CompanyProf
             })}
 
             {pagination.totalPages > 1 && (
-              <div className="flex items-center justify-between pt-2 text-xs text-white/65">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs text-white/65">
                 <span>
                   Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
                 </span>

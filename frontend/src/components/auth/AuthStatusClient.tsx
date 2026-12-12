@@ -98,7 +98,7 @@ export default function AuthStatusClient({
     <div className="min-h-dvh bg-[#060608] text-[#f5f5f7]">
       <WorkspaceHeader active="dashboard" />
 
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-10">
         {initialBackendError && (
           <div
             role="alert"
@@ -119,40 +119,39 @@ export default function AuthStatusClient({
           </div>
         )}
 
-        <section className="rounded-2xl border border-white/10 bg-[#0e0e12] p-6">
+        <section className="rounded-2xl border border-white/10 bg-[#0e0e12] p-4 sm:p-6">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-300">
-            <ShieldCheck size={14} /> Authenticated Workspace
+            <ShieldCheck size={14} /> Your Workspace
           </div>
-          <h1 className="mt-2 text-2xl font-semibold">
+          <h1 className="mt-2 text-xl font-semibold sm:text-2xl">
             Welcome{user?.firstName ? `, ${user.firstName}` : ""}
           </h1>
           <p className="mt-1 text-sm text-white/65">
             {company
-              ? "Your company profile is active. Manage listings, discover matches, and review introductions."
-              : "Your Clerk session is active."}
+              ? "Your business profile is ready. Add what you need or offer, view partner matches, and respond to connection requests."
+              : "You are signed in."}
           </p>
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border border-white/10 bg-[#15151b] p-4">
-              <div className="text-xs text-white/50">Clerk Session</div>
-              <div className="mt-1 font-mono text-sm text-white">
-                {isLoaded ? userId ?? "Signed out" : "Loading..."}
+            <div className="min-w-0 rounded-xl border border-white/10 bg-[#15151b] p-4">
+              <div className="text-xs text-white/50">Signed-in Account</div>
+              <div className="mt-1 break-all font-mono text-sm text-white">
+                {user?.primaryEmailAddress?.emailAddress ??
+                  (isLoaded ? userId ?? "Signed out" : "Loading...")}
               </div>
-              {user?.primaryEmailAddress?.emailAddress && (
-                <div className="mt-1 text-xs text-white/60">
-                  {user.primaryEmailAddress.emailAddress}
-                </div>
+              {user?.primaryEmailAddress?.emailAddress && userId && (
+                <div className="mt-1 break-all text-xs text-white/50">ID: {userId}</div>
               )}
             </div>
 
             <div className="rounded-xl border border-white/10 bg-[#15151b] p-4">
-              <div className="text-xs text-white/50">Onboarding Status</div>
+              <div className="text-xs text-white/50">Profile Setup</div>
               <div className="mt-1 text-sm font-medium text-white">
-                {company ? "Company Profile Completed" : "Pending Backend Verification"}
+                {company ? "Business Profile Saved" : "Waiting for Verification"}
               </div>
               {company && (
                 <div className="mt-1 text-xs text-emerald-300">
-                  Verified via /api/v1/companies/me
+                  Ready for matching &amp; connection requests
                 </div>
               )}
             </div>
@@ -161,13 +160,13 @@ export default function AuthStatusClient({
 
         {company && (
           <>
-            <section className="rounded-2xl border border-white/10 bg-[#0e0e12] p-6">
+            <section className="rounded-2xl border border-white/10 bg-[#0e0e12] p-4 sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
+                <div className="min-w-0">
                   <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-300">
-                    <Building2 size={14} /> Company Profile
+                    <Building2 size={14} /> Business Profile
                   </div>
-                  <h2 className="mt-1.5 text-xl font-semibold">{company.name}</h2>
+                  <h2 className="mt-1.5 break-words text-xl font-semibold">{company.name}</h2>
                   <p className="mt-1 text-sm text-white/65">
                     {company.industry} · {company.city}, {company.state}
                   </p>
@@ -186,7 +185,7 @@ export default function AuthStatusClient({
 
               <div className="mt-6 grid gap-4 sm:grid-cols-3">
                 <div className="rounded-xl border border-white/10 bg-[#15151b] p-4">
-                  <div className="text-xs text-white/50">Scale &amp; Tenure</div>
+                  <div className="text-xs text-white/50">Team &amp; Experience</div>
                   <div className="mt-1 text-sm font-medium">
                     {company.employees} employees · {company.yearsActive} yrs
                   </div>
@@ -205,7 +204,7 @@ export default function AuthStatusClient({
 
                 <div className="rounded-xl border border-white/10 bg-[#15151b] p-4">
                   <div className="flex items-center gap-1.5 text-xs text-white/50">
-                    <MapPin size={13} /> Regions Served
+                    <MapPin size={13} /> Areas Served
                   </div>
                   <div className="mt-1 text-sm text-white/85">
                     {company.regionsServed.length > 0
@@ -215,24 +214,24 @@ export default function AuthStatusClient({
                 </div>
               </div>
 
-              <div className="mt-5 flex flex-wrap gap-3 border-t border-white/10 pt-5">
+              <div className="mt-5 flex flex-col gap-2.5 border-t border-white/10 pt-5 sm:flex-row sm:flex-wrap sm:gap-3">
                 <Link
                   href="/matches"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-black transition hover:bg-white/90"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-black transition hover:bg-white/90 sm:w-auto sm:py-2"
                 >
                   Explore Matches <ArrowRight size={13} />
                 </Link>
                 <Link
                   href="/listings"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-white hover:bg-white/10"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/10 sm:w-auto sm:py-2"
                 >
-                  Manage Needs &amp; Offers <ArrowRight size={13} />
+                  What You Need &amp; Offer <ArrowRight size={13} />
                 </Link>
                 <Link
                   href="/connections"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-white hover:bg-white/10"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/10 sm:w-auto sm:py-2"
                 >
-                  Connections &amp; Inbox <ArrowRight size={13} />
+                  Connection Requests <ArrowRight size={13} />
                 </Link>
               </div>
             </section>
@@ -262,16 +261,16 @@ export default function AuthStatusClient({
             )}
 
             {trust && (
-              <section className="rounded-2xl border border-white/10 bg-[#0e0e12] p-6">
+              <section className="rounded-2xl border border-white/10 bg-[#0e0e12] p-4 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-300">
-                      <Info size={14} /> Profile Completeness &amp; Trust Indicators
+                      <Info size={14} /> Business Information &amp; Completeness
                     </div>
                     <p className="mt-1 text-xs text-white/60">{trust.verificationNotice}</p>
                   </div>
-                  <span className="rounded-full border border-amber-400/35 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold text-amber-200">
-                    {trust.certifications.verificationStatus}
+                  <span className="max-w-full rounded-full border border-amber-400/35 bg-amber-500/10 px-3 py-1 text-[10px] font-semibold text-amber-200 sm:text-[11px]">
+                    Self-Reported · Not Verified
                   </span>
                 </div>
 
@@ -324,11 +323,11 @@ export default function AuthStatusClient({
             )}
 
             {evalReport && (
-              <section className="rounded-2xl border border-white/10 bg-[#0e0e12] p-6">
+              <section className="rounded-2xl border border-white/10 bg-[#0e0e12] p-4 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-300">
-                      <BarChart3 size={14} /> Synthetic Matching Evaluation
+                      <BarChart3 size={14} /> Sample Match Results
                     </div>
                     <p className="mt-1 flex items-center gap-1.5 text-xs text-amber-200/90">
                       <AlertTriangle size={12} className="shrink-0" />
@@ -340,7 +339,7 @@ export default function AuthStatusClient({
                     onClick={() => setShowEvalDetails((v) => !v)}
                     className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-medium text-white/80 hover:bg-white/10"
                   >
-                    {showEvalDetails ? "Hide details" : "Inspect benchmark"}
+                    {showEvalDetails ? "Hide details" : "View sample cases"}
                     <ChevronDown
                       size={13}
                       className={`transition ${showEvalDetails ? "rotate-180" : ""}`}
@@ -350,26 +349,26 @@ export default function AuthStatusClient({
 
                 <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <div className="rounded-xl border border-white/10 bg-[#15151b] p-3.5">
-                    <div className="text-[11px] text-white/50">Precision@5</div>
+                    <div className="text-[11px] text-white/50">Top-5 Accuracy</div>
                     <div className="mt-1 text-xl font-semibold text-emerald-300">
                       {(evalReport.metrics.precisionAt5 * 100).toFixed(0)}%
                     </div>
                   </div>
                   <div className="rounded-xl border border-white/10 bg-[#15151b] p-3.5">
-                    <div className="text-[11px] text-white/50">Constraint Accuracy</div>
+                    <div className="text-[11px] text-white/50">Rule Check Accuracy</div>
                     <div className="mt-1 text-xl font-semibold text-emerald-300">
                       {(evalReport.metrics.constraintAccuracy * 100).toFixed(0)}%
                     </div>
                   </div>
                   <div className="rounded-xl border border-white/10 bg-[#15151b] p-3.5">
-                    <div className="text-[11px] text-white/50">Correct Exclusions</div>
+                    <div className="text-[11px] text-white/50">Correctly Filtered Out</div>
                     <div className="mt-1 text-xl font-semibold text-white">
                       {evalReport.metrics.correctExclusionDecisions}/
                       {evalReport.metrics.totalExpectedExclusions}
                     </div>
                   </div>
                   <div className="rounded-xl border border-white/10 bg-[#15151b] p-3.5">
-                    <div className="text-[11px] text-white/50">Synthetic Corpus</div>
+                    <div className="text-[11px] text-white/50">Sample Dataset</div>
                     <div className="mt-1 text-sm font-semibold text-white">
                       {evalReport.datasetSize.seededCompanies} cos ·{" "}
                       {evalReport.datasetSize.seededListings} listings
@@ -403,10 +402,10 @@ export default function AuthStatusClient({
                       </div>
                       <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
                         {evalReport.constraintResults.map((c) => (
-                          <div key={c.caseId} className="flex items-center gap-1.5 text-white/70">
+                          <div key={c.caseId} className="flex min-w-0 items-center gap-1.5 text-white/70">
                             <CheckCircle2
                               size={12}
-                              className={c.passed ? "text-emerald-300" : "text-red-300"}
+                              className={`shrink-0 ${c.passed ? "text-emerald-300" : "text-red-300"}`}
                             />
                             <span className="truncate">{c.label}</span>
                           </div>

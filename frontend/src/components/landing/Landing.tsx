@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -22,6 +25,8 @@ import {
   BarChart3,
   Info,
   Play,
+  Menu,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import ProductMock from "./ProductMock";
@@ -29,8 +34,9 @@ import "./landing.css";
 
 const SIGN_IN_HREF = "/sign-in";
 const SIGN_UP_HREF = "/sign-up";
+const DASHBOARD_HREF = "/dashboard";
 const DEMO_HREF = "/demo";
-const COPYRIGHT_YEAR = 2026;
+const COPYRIGHT_YEAR = new Date().getFullYear();
 
 type Visual =
   | "intake"
@@ -45,53 +51,53 @@ type Visual =
 const FEATURES: { icon: LucideIcon; title: string; body: string; wide?: boolean; visual: Visual }[] = [
   {
     icon: Sparkles,
-    title: "AI intake with mandatory review before saving",
-    body: "Describe needs or offers in plain English. Groq extracts structured fields and ambiguities into editable draft cards — nothing saves until you confirm.",
+    title: "Describe your requirement in plain words",
+    body: "Write what your business needs or offers in everyday language. DealFlow organizes the details into editable drafts so you review every field before saving.",
     wide: true,
     visual: "intake",
   },
   {
     icon: Building2,
-    title: "Business profiles & multi-purpose listings",
-    body: "Businesses operate as Buyer, Seller, and/or Collaborator, managing active NEED and OFFER listings with normalized units and INR price bases.",
+    title: "Your business profile & listings",
+    body: "Use one account to buy products, sell services, or find partners. Keep active listings for what your business needs and what it offers.",
     visual: "profile",
   },
   {
     icon: Scale,
-    title: "Deterministic scoring engine",
-    body: "Every eligible match is ranked in pure TypeScript across capability fit, commercial compatibility, quantity headroom, and mutual-fit bonus.",
+    title: "Clear match scoring",
+    body: "Suitable businesses are scored consistently across category fit, pricing, order size, and mutual interest — no guesswork.",
     visual: "scoring",
   },
   {
     icon: FileSearch,
-    title: "Match explanations & excluded near-misses",
-    body: "See exact reasons a partner qualified — and why non-qualifying companies were excluded with concrete remediation steps.",
+    title: "Why companies match — or do not match",
+    body: "See exact reasons why a business fits your needs, and why others were left out along with what would need to change.",
     wide: true,
     visual: "explanations",
   },
   {
     icon: Info,
-    title: "Transparent trust indicators & disclaimers",
-    body: "Shows profile completeness, years active, and active listing counts while explicitly marking listed certifications as self-reported and unverified.",
+    title: "Honest business information",
+    body: "Shows profile completeness, years in business, and active listings, while clearly marking listed certifications as self-reported.",
     wide: true,
     visual: "trust",
   },
   {
     icon: Send,
-    title: "Connection requests, inbox & accept/decline",
-    body: "Edit your introduction message, snapshot the deterministic match reasons at send time, and accept or decline incoming requests in your inbox.",
+    title: "Connect with a business",
+    body: "Edit your introduction message, send a connection request with the saved match reasons, and accept or decline requests in your inbox.",
     visual: "connections",
   },
   {
     icon: ShieldCheck,
-    title: "Hard constraint gates",
-    body: "Mandatory certifications, delivery regions, MOQ, capacity, and compatible units/price bases must pass before any partner is ranked.",
+    title: "Must-have requirement checks",
+    body: "Certifications, delivery areas, minimum order size, capacity, and price ranges must fit before a company is shown as a match.",
     visual: "constraints",
   },
   {
     icon: BarChart3,
-    title: "Reproducible synthetic evaluation",
-    body: "Measures Precision@5, constraint accuracy, and exclusion decisions on a labelled synthetic dataset — clearly separated from real-world market claims.",
+    title: "Sample match results check",
+    body: "Check how accurately the matching system handles our sample dataset — clearly labeled as sample test data, not real-world accuracy.",
     wide: true,
     visual: "evaluation",
   },
@@ -100,50 +106,50 @@ const FEATURES: { icon: LucideIcon; title: string; body: string; wide?: boolean;
 const STEPS: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: MessageSquareText,
-    title: "Describe & Review",
-    body: "Complete company onboarding (Buyer, Seller, Collaborator), then extract NEED/OFFER drafts via AI or structured manual entry.",
+    title: "1. Share What You Need or Offer",
+    body: "Set up your business profile, then type your requirement in plain words or fill in the structured form and confirm the details.",
   },
   {
     icon: SlidersHorizontal,
-    title: "Match & Explain",
-    body: "DealFlow enforces hard constraint gates, scores eligible partners deterministically, and lists excluded near-misses with reasons.",
+    title: "2. See Suitable Partners & Reasons",
+    body: "DealFlow checks your must-have requirements, ranks matching businesses, and explains why other companies were not matched.",
   },
   {
     icon: Handshake,
-    title: "Connect & Respond",
-    body: "Edit your introduction, send a request with an immutable match snapshot, and accept or decline in the receiving company's inbox.",
+    title: "3. Send Connection Requests",
+    body: "Write or edit an introduction note, send a connection request, and accept or decline incoming requests in your inbox.",
   },
 ];
 
 const FAQ = [
   {
-    q: "How is DealFlow different from a B2B directory?",
-    a: "Directories list thousands of companies and leave you to filter and cold-call them. DealFlow evaluates two-sided fit against your exact commercial requirements and explains why each match qualifies.",
+    q: "How does DealFlow help my business?",
+    a: "DealFlow helps businesses find the right companies to work with. Tell us what your business needs or offers, and DealFlow finds suitable partners and explains why they match.",
   },
   {
-    q: "Why does DealFlow show excluded businesses?",
-    a: "Knowing why a supplier or partner was excluded — such as a missing FSSAI certification or incompatible MOQ — builds trust in the shortlist and prevents wasted outreach.",
+    q: "Why does DealFlow show companies that did not match?",
+    a: "Seeing why a business was left out — such as a missing FSSAI certificate or a minimum order that is too large — saves time and helps you trust your shortlist.",
   },
   {
-    q: "How are match scores calculated?",
-    a: "Match scores are computed by a deterministic TypeScript scoring engine across capability fit (35), commercial compatibility (30), quantity/MOQ fit (25), and mutual-fit bonus (10).",
+    q: "Can I review what AI writes before anything is saved?",
+    a: "Yes. When you describe a need or offer in plain words, DealFlow creates editable draft cards. Nothing is saved until you check the fields and click Save.",
   },
   {
     q: "Are listed certifications independently verified?",
-    a: "No. DealFlow clearly labels company certifications and profile tenure as self-reported (SELF_REPORTED_UNVERIFIED) and never displays fake verification badges or invented reviews.",
+    a: "No. DealFlow clearly marks company certifications as self-reported and unverified. We never show fake verification badges or invented reviews.",
   },
   {
-    q: "What is the Reviewer Demo?",
-    a: "The Reviewer Demo opens an isolated synthetic workspace for Sharma Foods backed by the real deterministic matching engine and in-memory demo connections — no sign-up required and zero changes to real user data.",
+    q: "What can I try in the Public Demo?",
+    a: "The demo opens a ready-made sample workspace for Sharma Foods using sample business data. You can inspect matches, exclusions, and send or respond to requests without signing up.",
   },
 ];
 
 const CAPABILITIES = [
-  "AI Intake + Review",
-  "Two-Sided Fit",
-  "Hard Constraints",
-  "Exclusion Reasons",
-  "Trust Disclaimers",
+  "Plain-English Intake",
+  "Review Before Saving",
+  "Must-Have Checks",
+  "Clear Match Reasons",
+  "Honest Business Info",
   "Connection Inbox",
 ];
 
@@ -159,72 +165,72 @@ interface MatchingCriterion {
 const MATCHING_CRITERIA: MatchingCriterion[] = [
   {
     type: "category",
-    label: "Industry & Category",
-    description: "Aligns product lines, sub-sectors, and manufacturing capabilities",
+    label: "Product & Service Fit",
+    description: "Matches businesses offering what your listing asks for",
     color: "#6366f1",
     icon: Building2,
-    summary: "Hard + Scored",
+    summary: "Required + Scored",
   },
   {
     type: "region",
-    label: "Regional Coverage",
-    description: "Verifies active service states and Pan India coverage",
+    label: "Delivery Areas",
+    description: "Checks that the supplier delivers to your city or state",
     color: "#3b82f6",
     icon: MapPin,
-    summary: "Hard Gate",
+    summary: "Must-Have",
   },
   {
     type: "compliance",
-    label: "Certifications Listed",
-    description: "Checks FSSAI, ISO, and BIS requirements (marked self-reported)",
+    label: "Listed Certifications",
+    description: "Checks FSSAI, ISO, and BIS tags (marked as self-reported)",
     color: "#10b981",
     icon: BadgeCheck,
-    summary: "Hard Gate",
+    summary: "Must-Have",
   },
   {
     type: "moq",
-    label: "MOQ & Volume Fit",
-    description: "Matches minimum order quantities with monthly demand (kg ↔ tonnes)",
+    label: "Minimum Order Size (MOQ)",
+    description: "Makes sure a supplier's minimum order fits your volume",
     color: "#818cf8",
     icon: Package,
-    summary: "Hard + Scored",
+    summary: "Required + Scored",
   },
   {
     type: "pricing",
-    label: "Commercial Price Overlap",
-    description: "Compares buyer budget and supplier quote only on compatible bases",
+    label: "Budget & Price Overlap",
+    description: "Compares buyer budget and supplier pricing in INR",
     color: "#34d399",
     icon: IndianRupee,
     summary: "Scored Fit",
   },
   {
     type: "leadtime",
-    label: "Unit & Basis Safety",
-    description: "Rejects or flags missing fields instead of assuming compatibility",
+    label: "Matching Units & Terms",
+    description: "Flags missing or mismatched units instead of guessing",
     color: "#f59e0b",
     icon: Clock,
-    summary: "Strict Gate",
+    summary: "Strict Check",
   },
   {
     type: "capacity",
-    label: "Offer Capacity Gate",
-    description: "Ensures stated supplier capacity satisfies requested buyer demand",
+    label: "Supply Capacity",
+    description: "Checks that stated capacity meets what your business needs",
     color: "#ec4899",
     icon: Factory,
-    summary: "Hard Gate",
+    summary: "Must-Have",
   },
   {
     type: "intent",
-    label: "Mutual-Fit Bonus",
-    description: "Awards +10 bonus when reverse NEED/OFFER fit is also eligible",
+    label: "Two-Way Fit Bonus",
+    description: "Highlights businesses that can both buy from and sell to you",
     color: "#a78bfa",
     icon: Users,
-    summary: "Two-Sided",
+    summary: "Two-Way",
   },
   {
     type: "explainability",
-    label: "Audit-Ready Reasons",
-    description: "Generates clear inclusion and exclusion notes per match",
+    label: "Clear Match Notes",
+    description: "Shows simple reasons for every match and non-match",
     color: "#38bdf8",
     icon: CheckCircle2,
     summary: "Every Match",
@@ -232,6 +238,17 @@ const MATCHING_CRITERIA: MatchingCriterion[] = [
 ];
 
 export default function Landing() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
+
   return (
     <div className="lp">
       <header className="lp-nav">
@@ -244,8 +261,8 @@ export default function Landing() {
           </a>
           <nav className="lp-nav-links" aria-label="Primary">
             <a href="#features">Features</a>
-            <a href="#walkthrough">Reviewer Guide</a>
-            <a href="#how">How it works</a>
+            <a href="#walkthrough">Example</a>
+            <a href="#how">How It Works</a>
             <a href="#faq">FAQ</a>
           </nav>
           <div className="lp-nav-cta">
@@ -253,13 +270,57 @@ export default function Landing() {
               Explore Demo
             </Link>
             <Link href={SIGN_IN_HREF} className="lp-link">
-              Sign in
+              Sign In
             </Link>
             <Link href={SIGN_UP_HREF} className="lp-btn lp-btn-primary lp-btn-sm">
-              Sign up
+              Sign Up
             </Link>
+            <button
+              type="button"
+              className="lp-nav-toggle"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="lp-mobile-nav"
+              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+            >
+              {mobileMenuOpen ? <X size={17} /> : <Menu size={17} />}
+            </button>
           </div>
         </div>
+        {mobileMenuOpen && (
+          <div id="lp-mobile-nav" className="lp-mobile-menu">
+            <nav className="lp-mobile-links" aria-label="Mobile primary">
+              <a href="#features" onClick={() => setMobileMenuOpen(false)}>
+                Features
+              </a>
+              <a href="#walkthrough" onClick={() => setMobileMenuOpen(false)}>
+                Example
+              </a>
+              <a href="#how" onClick={() => setMobileMenuOpen(false)}>
+                How It Works
+              </a>
+              <a href="#faq" onClick={() => setMobileMenuOpen(false)}>
+                FAQ
+              </a>
+            </nav>
+            <div className="lp-mobile-actions">
+              <Link
+                href={DEMO_HREF}
+                onClick={() => setMobileMenuOpen(false)}
+                className="lp-btn lp-btn-ghost lp-btn-sm"
+              >
+                Explore Demo
+              </Link>
+              <Link
+                href={SIGN_IN_HREF}
+                onClick={() => setMobileMenuOpen(false)}
+                className="lp-btn lp-btn-primary lp-btn-sm"
+              >
+                Sign In
+              </Link>
+            </div>
+          </div>
+        )}
       </header>
 
       <main id="top">
@@ -268,8 +329,8 @@ export default function Landing() {
           <div className="lp-hero-glow" aria-hidden="true" />
           <div className="lp-container lp-hero-copy">
             <Link href={DEMO_HREF} className="lp-pill">
-              <span className="lp-pill-tag">HACKNOVA 2026</span>
-              Don&apos;t just find businesses. Find the right business partners.{" "}
+              <span className="lp-pill-tag">LIVE DEMO</span>
+              Try DealFlow with sample business data — no sign-up needed
               <ArrowRight size={13} />
             </Link>
             <h1>
@@ -277,24 +338,24 @@ export default function Landing() {
               More Businesses.
             </h1>
             <p className="lp-lede">
-              DealFlow intelligently connects buyers, suppliers, and collaborators based on real
-              business requirements, capabilities, and commercial fit — with transparent
-              explanations behind every match.
+              DealFlow helps businesses find the right companies to work with. Tell us what your
+              business needs or offers, and DealFlow finds suitable partners and explains why they
+              match.
             </p>
             <div className="lp-hero-ctas">
               <Link href={DEMO_HREF} className="lp-btn lp-btn-primary">
                 <Play size={15} fill="currentColor" /> Explore Demo
               </Link>
               <Link href={SIGN_UP_HREF} className="lp-btn lp-btn-ghost">
-                Sign Up <ArrowRight size={15} />
+                Find Business Partners <ArrowRight size={15} />
               </Link>
               <a href="#walkthrough" className="lp-btn lp-btn-ghost">
-                Reviewer Guide
+                See Example
               </a>
             </div>
             <p className="lp-fineprint">
-              <ShieldCheck size={13} /> Instant isolated reviewer sandbox · Explainable match scores
-              · Zero black-box AI ranking
+              <ShieldCheck size={13} /> Clear match reasons · You review every detail before saving
+              · No fake verification claims
             </p>
           </div>
           <div id="preview" className="lp-container lp-hero-visual">
@@ -303,8 +364,8 @@ export default function Landing() {
         </section>
 
         {/* Capabilities strip */}
-        <section className="lp-container lp-powered" aria-label="Core matching principles">
-          <span>Implemented Stack</span>
+        <section className="lp-container lp-powered" aria-label="Core capabilities">
+          <span>What DealFlow Gives You</span>
           <ul>
             {CAPABILITIES.map((c) => (
               <li key={c}>{c}</li>
@@ -316,11 +377,11 @@ export default function Landing() {
         <section id="features" className="lp-section">
           <div className="lp-container">
             <div className="lp-section-head">
-              <span className="lp-eyebrow">Implemented Capabilities</span>
-              <h2>Every step from plain-English intake to partner acceptance</h2>
+              <span className="lp-eyebrow">Features</span>
+              <h2>From describing a need to connecting with the right business</h2>
               <p>
-                Previews below show illustrative sample data. Open the Reviewer Demo or sign in to
-                run the live deterministic engine.
+                Previews below show sample business data. Open the demo or create an account to try
+                it with live matching.
               </p>
             </div>
             <div className="lp-bento">
@@ -338,23 +399,23 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* Reviewer Guided Walkthrough */}
+        {/* Sample Walkthrough */}
         <section id="walkthrough" className="lp-section">
           <div className="lp-container">
             <div className="lp-section-head">
-              <span className="lp-eyebrow">HACKNOVA Reviewer Walkthrough</span>
-              <h2>See how Sharma Foods finds the right packaging partner</h2>
+              <span className="lp-eyebrow">Real Example</span>
+              <h2>See how Sharma Foods finds a packaging partner</h2>
               <p>
-                Walk through our core fictional dataset scenario — and launch the interactive demo
-                with one click.
+                Follow a real example from our sample dataset — and test it yourself in the
+                interactive demo.
               </p>
             </div>
             <div className="lp-templates">
               <ScenarioCard
                 icon={Building2}
-                name="1. Requirement: Sharma Foods"
-                badge="Buyer NEED"
-                body="Needs 20,000 food-grade printed pouches/month in Madhya Pradesh, ₹2.50–₹4.00/unit, with mandatory FSSAI certification."
+                name="1. What Sharma Foods Needs"
+                badge="Buyer Need"
+                body="Needs 20,000 food-grade printed pouches per month in Madhya Pradesh, ₹2.50–₹4.00/unit, with FSSAI certification."
                 chain={[
                   ["20k units/mo", "#6366f1"],
                   ["FSSAI + MP", "#3b82f6"],
@@ -364,19 +425,19 @@ export default function Landing() {
               <ScenarioCard
                 icon={CheckCircle2}
                 name="2. Match: Narmada Flexipack"
-                badge="Eligible · 71%"
-                body="Passes all 4 gates: lists FSSAI, serves MP, MOQ 10,000 ≤ 20,000, and ₹2.80–₹5.50 overlaps budget. Ready for connection intro."
+                badge="Matched · 71%"
+                body="Meets all requirements: lists FSSAI, serves Madhya Pradesh, 10,000 minimum order fits the 20,000 need, and pricing overlaps."
                 chain={[
-                  ["4/4 Gates Pass", "#10b981"],
-                  ["Editable Intro", "#3b82f6"],
-                  ["Inbox Accept", "#a78bfa"],
+                  ["All Rules Pass", "#10b981"],
+                  ["Edit Intro Note", "#3b82f6"],
+                  ["Send Request", "#a78bfa"],
                 ]}
               />
               <ScenarioCard
                 icon={ShieldCheck}
-                name="3. Excluded: Coastal Pack"
-                badge="Rejected · 3 Gates"
-                body="Excluded from rankings with explicit reasons: lacks FSSAI (only ISO 9001), serves South India only, and 50,000 MOQ exceeds 20,000."
+                name="3. Not Matched: Coastal Pack"
+                badge="Not Matched"
+                body="Left out of matches with clear reasons: missing FSSAI certification, serves South India only, and 50,000 minimum order is too high."
                 chain={[
                   ["No FSSAI", "#f87171"],
                   ["Wrong Region", "#fbbf24"],
@@ -397,16 +458,15 @@ export default function Landing() {
               }}
             >
               <div style={{ maxWidth: 680 }}>
-                <h3 style={{ marginTop: 0 }}>Synthetic Evaluation &amp; Connection Workflow</h3>
+                <h3 style={{ marginTop: 0 }}>Try Connecting in the Interactive Demo</h3>
                 <p>
-                  Benchmark metrics (100% Precision@5 across 4 queries, 100% Constraint Accuracy
-                  across 12 cases) are evaluated on an 8-company synthetic dataset, not real-world
-                  market validation. Connection requests save an immutable match snapshot and let
-                  the receiving company Accept or Decline in Inbox.
+                  Inspect matches, see why non-matching businesses were left out, send an edited
+                  connection request, or respond to an incoming request. Note: sample results use
+                  fictional demo companies, not real-world market data.
                 </p>
               </div>
-              <Link href={DEMO_HREF} className="lp-btn lp-btn-primary">
-                Launch Reviewer Demo <ArrowRight size={15} />
+              <Link href={DEMO_HREF} className="lp-btn lp-btn-primary lp-walkthrough-cta">
+                Explore Demo <ArrowRight size={15} />
               </Link>
             </div>
           </div>
@@ -416,7 +476,7 @@ export default function Landing() {
         <section id="how" className="lp-section">
           <div className="lp-container">
             <div className="lp-section-head">
-              <span className="lp-eyebrow">How it works</span>
+              <span className="lp-eyebrow">How It Works</span>
               <h2>Describe. Match. Connect.</h2>
             </div>
             <ol className="lp-steps">
@@ -438,8 +498,8 @@ export default function Landing() {
         <section className="lp-section">
           <div className="lp-container">
             <div className="lp-section-head">
-              <span className="lp-eyebrow">Matching dimensions</span>
-              <h2>{MATCHING_CRITERIA.length} signals behind every match score</h2>
+              <span className="lp-eyebrow">What DealFlow Checks</span>
+              <h2>{MATCHING_CRITERIA.length} checks behind every match</h2>
             </div>
             <div className="lp-nodes">
               {MATCHING_CRITERIA.map((item) => {
@@ -473,7 +533,7 @@ export default function Landing() {
           <div className="lp-container lp-faq-wrap">
             <div className="lp-section-head lp-section-head-left">
               <span className="lp-eyebrow">FAQ</span>
-              <h2>Questions, answered</h2>
+              <h2>Common questions</h2>
             </div>
             <div className="lp-faq">
               {FAQ.map((f) => (
@@ -492,17 +552,17 @@ export default function Landing() {
         {/* Final CTA */}
         <section className="lp-container lp-final">
           <div className="lp-final-card">
-            <h2>Explore the live Reviewer Demo or create your company workspace.</h2>
+            <h2>Ready to find the right business partners?</h2>
             <p>
-              Don&apos;t just find businesses. Find the right business partners — with transparent
-              reasons behind every match.
+              Try the interactive demo right away, or create your account to add what your business
+              needs and offers.
             </p>
             <div className="lp-hero-ctas" style={{ marginTop: 0 }}>
               <Link href={DEMO_HREF} className="lp-btn lp-btn-primary">
                 Explore Demo <ArrowRight size={16} />
               </Link>
               <Link href={SIGN_UP_HREF} className="lp-btn lp-btn-ghost">
-                Sign Up
+                Create Your Account
               </Link>
             </div>
           </div>
@@ -511,33 +571,50 @@ export default function Landing() {
 
       <footer className="lp-footer">
         <div className="lp-container lp-footer-inner">
-          <div>
+          <div className="lp-footer-brand">
             <a href="#top" className="lp-logo">
               <span className="lp-logo-mark">
                 <Handshake size={13} />
               </span>
               DealFlow
             </a>
-            <p>Don&apos;t just find businesses. Find the right business partners.</p>
+            <p>
+              DealFlow helps businesses find the right companies to work with. Share what you need
+              or offer, review transparent match reasons, and connect.
+            </p>
           </div>
-          <div className="lp-footer-cols">
-            <div>
-              <h4>Platform</h4>
-              <a href="#features">Features</a>
-              <a href="#walkthrough">Reviewer Guide</a>
-              <a href="#how">How it works</a>
-              <a href="#faq">FAQ</a>
-            </div>
-            <div>
-              <h4>Access</h4>
-              <Link href={DEMO_HREF}>Explore Demo</Link>
-              <Link href={SIGN_UP_HREF}>Sign up</Link>
-              <Link href={SIGN_IN_HREF}>Sign in</Link>
-            </div>
+          <div className="lp-footer-col">
+            <h4>Product</h4>
+            <ul>
+              <li>
+                <a href="#how">How It Works</a>
+              </li>
+              <li>
+                <a href="#features">Features</a>
+              </li>
+              <li>
+                <Link href={DEMO_HREF}>Explore Demo</Link>
+              </li>
+            </ul>
+          </div>
+          <div className="lp-footer-col">
+            <h4>Platform</h4>
+            <ul>
+              <li>
+                <Link href={SIGN_IN_HREF}>Sign In</Link>
+              </li>
+              <li>
+                <Link href={SIGN_UP_HREF}>Sign Up</Link>
+              </li>
+              <li>
+                <Link href={DASHBOARD_HREF}>Dashboard</Link>
+              </li>
+            </ul>
           </div>
         </div>
         <div className="lp-container lp-footer-bottom">
-          © {COPYRIGHT_YEAR} DealFlow · Explainable B2B Matching Platform
+          <span>© {COPYRIGHT_YEAR} DealFlow. All rights reserved.</span>
+          <span>Sample companies and benchmark metrics use synthetic demo data.</span>
         </div>
       </footer>
     </div>
@@ -586,13 +663,13 @@ function FeatureVisual({ kind }: { kind: Visual }) {
     return (
       <div className="fv fv-ai" aria-hidden="true">
         <div className="fv-prompt">
-          “Need 20k FSSAI pouches/mo in MP; also offer snack co-packing (500 kg MOQ)”
+          “Need 20k FSSAI pouches/mo in MP; also offer snack co-packing (500 kg min)”
           <span className="fv-caret" />
         </div>
         <div className="fv-chips">
-          <span style={{ ["--c" as string]: "#6366f1" }}>NEED: Pouches</span>
-          <span style={{ ["--c" as string]: "#10b981" }}>OFFER: Co-Packing</span>
-          <span style={{ ["--c" as string]: "#fbbf24" }}>Review &amp; Edit Before Saving</span>
+          <span style={{ ["--c" as string]: "#6366f1" }}>Need: Pouches</span>
+          <span style={{ ["--c" as string]: "#10b981" }}>Offer: Co-Packing</span>
+          <span style={{ ["--c" as string]: "#fbbf24" }}>Review &amp; Edit First</span>
         </div>
       </div>
     );
@@ -602,11 +679,11 @@ function FeatureVisual({ kind }: { kind: Visual }) {
       <div className="fv fv-rerun" aria-hidden="true">
         <div className="fv-rr-row fv-rr-reused">
           <span className="fv-dot fv-success" />
-          Purposes: Buyer · Seller · Collaborator
+          Roles: Buyer · Seller · Collaborator
         </div>
         <div className="fv-rr-row fv-rr-active">
           <span className="fv-dot fv-success" />
-          NEED &amp; OFFER Listings
+          What You Need &amp; Offer
           <span className="fv-rr-btn">Active</span>
         </div>
       </div>
@@ -625,8 +702,8 @@ function FeatureVisual({ kind }: { kind: Visual }) {
   }
   if (kind === "explanations") {
     const rows: [string, string, string, string][] = [
-      ["Narmada Flexipack", "success", "FSSAI · MP · MOQ 10k · ₹2.8–₹4", "71%"],
-      ["Coastal Pack", "partial", "No FSSAI · Wrong Region · MOQ 50k", "Excluded"],
+      ["Narmada Flexipack", "success", "FSSAI · MP · Min 10k · ₹2.8–₹4", "71%"],
+      ["Coastal Pack", "partial", "No FSSAI · Wrong Area · Min 50k", "Not Matched"],
     ];
     return (
       <div className="fv fv-history" aria-hidden="true">
@@ -635,7 +712,7 @@ function FeatureVisual({ kind }: { kind: Visual }) {
             <span className={`fv-dot fv-${status}`} />
             <strong>{name}</strong>
             <span className={`fv-badge fv-${status}`}>
-              {status === "success" ? "Matched" : "Excluded"}
+              {status === "success" ? "Matched" : "Filtered"}
             </span>
             <span className="fv-run-meta">{meta}</span>
             <span className="fv-run-time">{score}</span>
@@ -654,7 +731,7 @@ function FeatureVisual({ kind }: { kind: Visual }) {
         <div className="fv-rr-row fv-rr-active">
           <span className="fv-dot fv-partial" />
           FSSAI listed
-          <span className="fv-rr-tag">SELF_REPORTED_UNVERIFIED</span>
+          <span className="fv-rr-tag">Self-reported · Unverified</span>
         </div>
       </div>
     );
@@ -664,12 +741,12 @@ function FeatureVisual({ kind }: { kind: Visual }) {
       <div className="fv fv-rerun" aria-hidden="true">
         <div className="fv-rr-row fv-rr-reused">
           <span className="fv-dot fv-success" />
-          Immutable match snapshot saved
-          <span className="fv-rr-tag">PENDING</span>
+          Match reasons saved with intro
+          <span className="fv-rr-tag">Pending</span>
         </div>
         <div className="fv-rr-row fv-rr-active">
           <span className="fv-dot fv-success" />
-          Receiver Inbox
+          Connection Inbox
           <span className="fv-rr-btn">Accept / Decline</span>
         </div>
       </div>
@@ -679,8 +756,8 @@ function FeatureVisual({ kind }: { kind: Visual }) {
     return (
       <div className="fv fv-wires" aria-hidden="true">
         {[
-          ["Certs & Region", "#34d399"],
-          ["MOQ & Units", "#818cf8"],
+          ["Certifications & Delivery Area", "#34d399"],
+          ["Minimum Order & Units", "#818cf8"],
         ].map(([label, color]) => (
           <div key={label} className="fv-wire-row">
             <span className="fv-port" style={{ background: color }} />
@@ -689,7 +766,7 @@ function FeatureVisual({ kind }: { kind: Visual }) {
             <span className="fv-wire-label">{label}</span>
           </div>
         ))}
-        <div className="fv-refuse">Missing fields never assumed compatible.</div>
+        <div className="fv-refuse">Missing details are never guessed.</div>
       </div>
     );
   }
@@ -697,14 +774,14 @@ function FeatureVisual({ kind }: { kind: Visual }) {
     <div className="fv fv-history" aria-hidden="true">
       <div className="fv-run">
         <span className="fv-dot fv-success" />
-        <strong>Precision@5 (Synthetic)</strong>
-        <span className="fv-run-meta">4 seeded queries · Top-1 hit</span>
+        <strong>Top-5 Sample Accuracy</strong>
+        <span className="fv-run-meta">4 sample queries · Top-1 match</span>
         <span className="fv-run-time">100%</span>
       </div>
       <div className="fv-run">
         <span className="fv-dot fv-success" />
-        <strong>Constraint Accuracy</strong>
-        <span className="fv-run-meta">12 labelled cases · 8/8 exclusions</span>
+        <strong>Requirement Check Accuracy</strong>
+        <span className="fv-run-meta">12 sample cases · 8/8 filtered</span>
         <span className="fv-run-time">100%</span>
       </div>
     </div>

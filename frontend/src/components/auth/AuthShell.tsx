@@ -7,9 +7,9 @@ import "@/components/landing/landing.css";
 const COPYRIGHT_YEAR = 2026;
 
 const BENEFITS = [
-  "Two-sided B2B matching built on real commercial fit",
-  "Transparent match scores with inclusion & exclusion reasons",
-  "Hard constraint checks for certifications, MOQ, and region",
+  "Describe what your business needs or offers in plain English",
+  "See clear reasons why each business matches — or does not match",
+  "Connect with partners when must-have requirements align",
 ];
 
 interface AuthShellProps {
@@ -50,14 +50,14 @@ export default function AuthShell({
           <div className="auth-clerk">{children}</div>
         </div>
         <footer className="auth-legal">
-          © {COPYRIGHT_YEAR} DealFlow · Explainable B2B Matching Platform
+          © {COPYRIGHT_YEAR} DealFlow · B2B Business Matching Platform
         </footer>
       </section>
       <aside className="auth-visual-side" aria-hidden="true">
         <div className="lp-hero-glow" />
         <div className="auth-visual-inner">
           <p className="lp-eyebrow" style={{ marginBottom: 10 }}>
-            Explainable B2B matching platform
+            B2B Business Matching
           </p>
           <h2 className="auth-visual-title">
             Find the right business partners, not just more businesses.

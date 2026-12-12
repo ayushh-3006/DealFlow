@@ -11,23 +11,23 @@ export const BUSINESS_PURPOSE_OPTIONS: PurposeOption[] = [
   {
     value: "BUYER",
     label: "Buyer",
-    tagline: "Source products or services",
+    tagline: "Looking for products or services",
     description:
-      "Post active procurement needs, evaluate qualified suppliers, and compare commercial fit.",
+      "Post what your business needs, compare suitable suppliers, and review why each match fits.",
   },
   {
     value: "SELLER",
     label: "Seller",
-    tagline: "Offer products or capabilities",
+    tagline: "Offering products or services",
     description:
-      "Showcase manufacturing, packaging, logistics, or SaaS offerings to verified B2B buyers.",
+      "List your products, manufacturing, logistics, or software services for matching buyers.",
   },
   {
     value: "COLLABORATOR",
     label: "Collaborator",
-    tagline: "Seek strategic partnerships",
+    tagline: "Seeking business partnerships",
     description:
-      "Find co-manufacturing, distribution, reseller, or bundle partners with aligned reach.",
+      "Find co-manufacturing, distribution, or reseller partners that match your coverage.",
   },
 ];
 

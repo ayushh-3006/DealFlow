@@ -34,9 +34,9 @@ import {
 type Step = 1 | 2 | 3;
 
 const STEP_LABELS: { step: Step; title: string }[] = [
-  { step: 1, title: "Business Purpose" },
-  { step: 2, title: "Company Profile" },
-  { step: 3, title: "Review & Submit" },
+  { step: 1, title: "How You Use DealFlow" },
+  { step: 2, title: "Business Details" },
+  { step: 3, title: "Review & Save" },
 ];
 
 const CERTIFICATION_PRESETS = ["FSSAI", "ISO 9001", "ISO 14001", "ISO 27001", "BIS", "GMP"];
@@ -198,8 +198,8 @@ export default function OnboardingFlow({
 
   return (
     <div className="min-h-dvh bg-[#060608] text-[#f5f5f7]">
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#060608]/80 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-6">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#060608]/85 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link href="/" className="inline-flex items-center gap-2 font-bold">
             <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-white text-black">
               <Handshake size={13} />
@@ -220,22 +220,22 @@ export default function OnboardingFlow({
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-6 py-10">
-        <div className="mb-8">
+      <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
+        <div className="mb-6 sm:mb-8">
           <p className="text-xs font-semibold uppercase tracking-widest text-indigo-300">
-            Company Onboarding
+            Business Setup
           </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">
-            Set up your B2B business profile
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+            Set up your business profile
           </h1>
           <p className="mt-2 text-sm text-white/60">
-            Tell DealFlow how your company operates so future matches reflect your real capabilities
-            and constraints.
+            Share a few details about your business so DealFlow can match you with the right
+            partners.
           </p>
         </div>
 
         {/* Progress indicator */}
-        <nav aria-label="Onboarding progress" className="mb-8 grid grid-cols-3 gap-3">
+        <nav aria-label="Onboarding progress" className="mb-6 grid grid-cols-1 gap-2 sm:mb-8 sm:grid-cols-3 sm:gap-3">
           {STEP_LABELS.map((item) => {
             const isCurrent = step === item.step;
             const isCompleted = step > item.step;
@@ -277,13 +277,13 @@ export default function OnboardingFlow({
           </div>
         )}
 
-        <section className="rounded-2xl border border-white/10 bg-[#0e0e12] p-6 sm:p-8">
+        <section className="rounded-2xl border border-white/10 bg-[#0e0e12] p-4 sm:p-8">
           {step === 1 && (
             <div>
-              <h2 className="text-lg font-semibold">How will your business use DealFlow?</h2>
+              <h2 className="text-lg font-semibold">How does your business plan to use DealFlow?</h2>
               <p className="mt-1 text-sm text-white/60">
-                Select all that apply. Many B2B companies both buy materials and sell finished
-                capabilities.
+                Select all that apply. Many businesses both buy supplies and sell products or
+                services.
               </p>
 
               <div className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -343,7 +343,7 @@ export default function OnboardingFlow({
                 <button
                   type="button"
                   onClick={handleNextFromStep1}
-                  className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-white/90"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-white/90 sm:w-auto"
                 >
                   Continue <ArrowRight size={15} />
                 </button>
@@ -353,16 +353,15 @@ export default function OnboardingFlow({
 
           {step === 2 && (
             <div>
-              <h2 className="text-lg font-semibold">Company Profile</h2>
+              <h2 className="text-lg font-semibold">Business Details</h2>
               <p className="mt-1 text-sm text-white/60">
-                Accurate company metrics, certifications, and service regions power explainable B2B
-                matching.
+                These details help DealFlow check certifications, locations, and business fit.
               </p>
 
               <div className="mt-6 grid gap-5 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <label htmlFor="company-name" className="block text-xs font-medium text-white/80">
-                    Company name *
+                    Business name *
                   </label>
                   <input
                     id="company-name"
@@ -480,12 +479,12 @@ export default function OnboardingFlow({
                       onChange={(e) => setCertDraft(e.target.value)}
                       onKeyDown={(e) => handleTagKeyDown(e, "certifications", certDraft)}
                       placeholder="Type certification and press Enter (e.g. FSSAI)"
-                      className="flex-1 rounded-xl border border-white/15 bg-[#15151b] px-3.5 py-2 text-sm text-white placeholder:text-white/30 focus:border-indigo-400 focus:outline-none"
+                      className="min-w-0 flex-1 rounded-xl border border-white/15 bg-[#15151b] px-3.5 py-2 text-sm text-white placeholder:text-white/30 focus:border-indigo-400 focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => addTag("certifications", certDraft)}
-                      className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-medium hover:bg-white/10"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-medium hover:bg-white/10"
                     >
                       <Plus size={13} /> Add
                     </button>
@@ -527,7 +526,7 @@ export default function OnboardingFlow({
                 {/* Regions served */}
                 <div className="sm:col-span-2">
                   <label htmlFor="region-input" className="block text-xs font-medium text-white/80">
-                    Regions served
+                    Delivery or service areas
                   </label>
                   <div className="mt-1.5 flex gap-2">
                     <input
@@ -537,12 +536,12 @@ export default function OnboardingFlow({
                       onChange={(e) => setRegionDraft(e.target.value)}
                       onKeyDown={(e) => handleTagKeyDown(e, "regionsServed", regionDraft)}
                       placeholder="Type state or region and press Enter (e.g. Madhya Pradesh)"
-                      className="flex-1 rounded-xl border border-white/15 bg-[#15151b] px-3.5 py-2 text-sm text-white placeholder:text-white/30 focus:border-indigo-400 focus:outline-none"
+                      className="min-w-0 flex-1 rounded-xl border border-white/15 bg-[#15151b] px-3.5 py-2 text-sm text-white placeholder:text-white/30 focus:border-indigo-400 focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => addTag("regionsServed", regionDraft)}
-                      className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-medium hover:bg-white/10"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-medium hover:bg-white/10"
                     >
                       <Plus size={13} /> Add
                     </button>
@@ -582,18 +581,18 @@ export default function OnboardingFlow({
                 </div>
               </div>
 
-              <div className="mt-8 flex items-center justify-between">
+              <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium text-white/80 hover:bg-white/5"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium text-white/80 hover:bg-white/5 sm:w-auto"
                 >
                   <ArrowLeft size={15} /> Back
                 </button>
                 <button
                   type="button"
                   onClick={handleNextFromStep2}
-                  className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-white/90"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-white/90 sm:w-auto"
                 >
                   Review <ArrowRight size={15} />
                 </button>
@@ -605,15 +604,15 @@ export default function OnboardingFlow({
             <div>
               <div className="flex items-center gap-2 text-emerald-300">
                 <Building2 size={18} />
-                <h2 className="text-lg font-semibold text-white">Review your company profile</h2>
+                <h2 className="text-lg font-semibold text-white">Review your business profile</h2>
               </div>
               <p className="mt-1 text-sm text-white/60">
-                Confirm your business purposes and company details before saving to DealFlow.
+                Confirm your selections and business details before saving.
               </p>
 
-              <div className="mt-6 grid gap-4 rounded-xl border border-white/10 bg-[#15151b] p-5 sm:grid-cols-2">
+              <div className="mt-6 grid gap-4 rounded-xl border border-white/10 bg-[#15151b] p-4 sm:grid-cols-2 sm:p-5">
                 <div className="sm:col-span-2">
-                  <div className="text-xs text-white/50">Business Purposes</div>
+                  <div className="text-xs text-white/50">How You Use DealFlow</div>
                   <div className="mt-1.5 flex flex-wrap gap-2">
                     {purposes.map((p) => (
                       <span
@@ -659,12 +658,12 @@ export default function OnboardingFlow({
                 </div>
               </div>
 
-              <div className="mt-8 flex items-center justify-between">
+              <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
                   disabled={submitting}
                   onClick={() => setStep(2)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium text-white/80 hover:bg-white/5 disabled:opacity-50"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium text-white/80 hover:bg-white/5 disabled:opacity-50 sm:w-auto"
                 >
                   <ArrowLeft size={15} /> Edit details
                 </button>
@@ -672,15 +671,15 @@ export default function OnboardingFlow({
                   type="button"
                   disabled={submitting}
                   onClick={() => void handleSubmit()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-white/90 disabled:opacity-60"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-white/90 disabled:opacity-60 sm:w-auto"
                 >
                   {submitting ? (
                     <>
-                      <Loader2 size={15} className="animate-spin" /> Creating Profile...
+                      <Loader2 size={15} className="animate-spin" /> Saving Profile...
                     </>
                   ) : (
                     <>
-                      Complete Onboarding <Check size={15} />
+                      Save Business Profile <Check size={15} />
                     </>
                   )}
                 </button>
