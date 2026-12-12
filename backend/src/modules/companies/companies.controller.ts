@@ -18,6 +18,17 @@ export async function listCompaniesHandler(req: Request, res: Response): Promise
   });
 }
 
+export async function getMyCompanyHandler(req: AuthenticatedRequest, res: Response): Promise<void> {
+  if (!req.authUserId) {
+    throw new AppError("Authentication required", 401);
+  }
+  const company = await companiesService.getMyCompany(req.authUserId);
+  res.status(200).json({
+    success: true,
+    data: company,
+  });
+}
+
 export async function getCompanyByIdHandler(req: Request, res: Response): Promise<void> {
   const { params } = getValidated<{ id: string }>(req);
   const company = await companiesService.getCompanyById(params.id);

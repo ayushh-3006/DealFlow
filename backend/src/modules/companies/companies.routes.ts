@@ -4,6 +4,7 @@ import { validate } from "../../middleware/validate.js";
 import {
   createCompanyHandler,
   getCompanyByIdHandler,
+  getMyCompanyHandler,
   listCompaniesHandler,
   updateCompanyHandler,
 } from "./companies.controller.js";
@@ -17,6 +18,7 @@ import {
 const router = Router();
 
 router.get("/", validate({ query: listCompaniesQuerySchema }), listCompaniesHandler);
+router.get("/me", requireAuth, getMyCompanyHandler);
 router.get("/:id", validate({ params: companyIdParamSchema }), getCompanyByIdHandler);
 router.post(
   "/",

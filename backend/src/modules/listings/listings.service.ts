@@ -1,5 +1,5 @@
 import { prisma } from "../../config/prisma.js";
-import type { Prisma } from "../../generated/prisma/client.js";
+import type { BusinessPurpose, ListingType, Prisma } from "../../generated/prisma/client.js";
 import { AppError } from "../../middleware/errorHandler.js";
 import { buildPaginationMeta } from "../../utils/pagination.js";
 import type {
@@ -17,7 +17,18 @@ const publicCompanySummarySelect = {
   state: true,
   certifications: true,
   regionsServed: true,
+  purposes: true,
 } satisfies Prisma.CompanySelect;
+
+export function canCompanyCreateListingType(
+  purposes: BusinessPurpose[],
+  listingType: ListingType
+): boolean {
+  if (listingType === "NEED") {
+    return purposes.includes("BUYER") || purposes.includes("COLLABORATOR");
+  }
+  return purposes.includes("SELLER") || purposes.includes("COLLABORATOR");
+}
 
 export async function listListings(query: ListListingsQuery) {
   const { page, limit, type, category, company, region } = query;
@@ -59,6 +70,27 @@ export async function listListings(query: ListListingsQuery) {
   };
 }
 
+export async function listMyListings(clerkUserId: string) {
+  const ownerCompany = await prisma.company.findUnique({
+    where: { clerkUserId },
+    select: { id: true },
+  });
+
+  if (!ownerCompany) {
+    throw new AppError("Create a company profile before viewing your listings", 403);
+  }
+
+  return prisma.listing.findMany({
+    where: { companyId: ownerCompany.id },
+    include: {
+      company: {
+        select: publicCompanySummarySelect,
+      },
+    },
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+  });
+}
+
 export async function getListingById(id: string) {
   const listing = await prisma.listing.findUnique({
     where: { id },
@@ -79,11 +111,37 @@ export async function getListingById(id: string) {
 export async function createListing(clerkUserId: string, input: CreateListingInput) {
   const ownerCompany = await prisma.company.findUnique({
     where: { clerkUserId },
-    select: { id: true },
+    select: { id: true, purposes: true },
   });
 
   if (!ownerCompany) {
     throw new AppError("Create a company profile before posting listings", 403);
+  }
+
+  if (!canCompanyCreateListingType(ownerCompany.purposes, input.type)) {
+    throw new AppError(
+      input.type === "NEED"
+        ? "Your company profile must include Buyer or Collaborator purpose to create NEED listings"
+        : "Your company profile must include Seller or Collaborator purpose to create OFFER listings",
+      403
+    );
+  }
+
+  const duplicate = await prisma.listing.findFirst({
+    where: {
+      companyId: ownerCompany.id,
+      type: input.type,
+      isActive: true,
+      title: { equals: input.title, mode: "insensitive" },
+    },
+    select: { id: true },
+  });
+
+  if (duplicate) {
+    throw new AppError(
+      `An active ${input.type} listing with this title already exists for your company`,
+      409
+    );
   }
 
   return prisma.listing.create({
@@ -142,10 +200,15 @@ export async function updateListing(
     where: { id },
     select: {
       id: true,
+      quantityValue: true,
+      quantityUnit: true,
+      minOrderValue: true,
+      minOrderUnit: true,
       priceMinInr: true,
       priceMaxInr: true,
+      priceBasis: true,
       company: {
-        select: { clerkUserId: true },
+        select: { clerkUserId: true, purposes: true },
       },
     },
   });
@@ -158,12 +221,33 @@ export async function updateListing(
     throw new AppError("You do not have permission to modify this listing", 403);
   }
 
+  if (input.type && !canCompanyCreateListingType(existing.company.purposes, input.type)) {
+    throw new AppError(
+      `Your company profile purposes do not permit ${input.type} listings`,
+      403
+    );
+  }
+
   const nextMin = input.priceMinInr !== undefined ? input.priceMinInr : existing.priceMinInr;
   const nextMax = input.priceMaxInr !== undefined ? input.priceMaxInr : existing.priceMaxInr;
-  if (nextMin !== null && nextMin !== undefined && nextMax !== null && nextMax !== undefined) {
-    if (nextMax < nextMin) {
-      throw new AppError("priceMaxInr must be greater than or equal to priceMinInr", 400);
-    }
+  const nextBasis = input.priceBasis !== undefined ? input.priceBasis : existing.priceBasis;
+  if (nextMin !== null && nextMax !== null && nextMax < nextMin) {
+    throw new AppError("priceMaxInr must be greater than or equal to priceMinInr", 400);
+  }
+  if ((nextMin !== null || nextMax !== null) && !nextBasis) {
+    throw new AppError("priceBasis is required when price range is set", 400);
+  }
+
+  const nextQtyVal = input.quantityValue !== undefined ? input.quantityValue : existing.quantityValue;
+  const nextQtyUnit = input.quantityUnit !== undefined ? input.quantityUnit : existing.quantityUnit;
+  if ((nextQtyVal !== null) !== (nextQtyUnit !== null)) {
+    throw new AppError("quantityValue and quantityUnit must be provided together", 400);
+  }
+
+  const nextMoqVal = input.minOrderValue !== undefined ? input.minOrderValue : existing.minOrderValue;
+  const nextMoqUnit = input.minOrderUnit !== undefined ? input.minOrderUnit : existing.minOrderUnit;
+  if ((nextMoqVal !== null) !== (nextMoqUnit !== null)) {
+    throw new AppError("minOrderValue and minOrderUnit must be provided together", 400);
   }
 
   return prisma.listing.update({

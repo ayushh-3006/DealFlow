@@ -19,6 +19,17 @@ export async function listListingsHandler(req: Request, res: Response): Promise<
   });
 }
 
+export async function listMyListingsHandler(req: AuthenticatedRequest, res: Response): Promise<void> {
+  if (!req.authUserId) {
+    throw new AppError("Authentication required", 401);
+  }
+  const listings = await listingsService.listMyListings(req.authUserId);
+  res.status(200).json({
+    success: true,
+    data: listings,
+  });
+}
+
 export async function getListingByIdHandler(req: Request, res: Response): Promise<void> {
   const { params } = getValidated<{ id: string }>(req);
   const listing = await listingsService.getListingById(params.id);

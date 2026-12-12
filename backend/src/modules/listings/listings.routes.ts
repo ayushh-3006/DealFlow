@@ -5,6 +5,7 @@ import {
   createListingHandler,
   getListingByIdHandler,
   listListingsHandler,
+  listMyListingsHandler,
   updateListingHandler,
   updateListingStatusHandler,
 } from "./listings.controller.js";
@@ -19,6 +20,7 @@ import {
 const router = Router();
 
 router.get("/", validate({ query: listListingsQuerySchema }), listListingsHandler);
+router.get("/mine", requireAuth, listMyListingsHandler);
 router.get("/:id", validate({ params: listingIdParamSchema }), getListingByIdHandler);
 router.post(
   "/",

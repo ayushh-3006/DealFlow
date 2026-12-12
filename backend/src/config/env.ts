@@ -43,6 +43,8 @@ const envSchema = z.object({
   DIRECT_URL: postgresUrlSchema,
   CLERK_PUBLISHABLE_KEY: z.string().trim().min(1).optional(),
   CLERK_SECRET_KEY: z.string().trim().min(1).optional(),
+  GROQ_API_KEY: z.string().trim().min(1).optional(),
+  GROQ_MODEL: z.string().trim().min(1).default("openai/gpt-oss-20b"),
 });
 
 const parsed = envSchema.safeParse(process.env);

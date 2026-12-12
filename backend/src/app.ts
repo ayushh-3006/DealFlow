@@ -4,8 +4,12 @@ import helmet from "helmet";
 import { env } from "./config/env.js";
 import { clerkAuthMiddleware } from "./middleware/auth.js";
 import { AppError, errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
+import authRouter from "./modules/auth/auth.routes.js";
 import companiesRouter from "./modules/companies/companies.routes.js";
+import connectionsRouter from "./modules/connections/connections.routes.js";
+import intakeRouter from "./modules/intake/intake.routes.js";
 import listingsRouter from "./modules/listings/listings.routes.js";
+import matchesRouter from "./modules/matching/matching.routes.js";
 
 const app = express();
 
@@ -38,8 +42,12 @@ app.get("/api/v1/health", (_req, res) => {
   });
 });
 
+app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/companies", companiesRouter);
+app.use("/api/v1/connections", connectionsRouter);
+app.use("/api/v1/intake", intakeRouter);
 app.use("/api/v1/listings", listingsRouter);
+app.use("/api/v1/matches", matchesRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

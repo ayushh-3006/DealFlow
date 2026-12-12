@@ -18,6 +18,7 @@ const publicCompanySelect = {
   yearsActive: true,
   certifications: true,
   regionsServed: true,
+  purposes: true,
   createdAt: true,
   updatedAt: true,
 } satisfies Prisma.CompanySelect;
@@ -47,6 +48,19 @@ export async function listCompanies(query: ListCompaniesQuery) {
     data: companies,
     pagination: buildPaginationMeta(page, limit, total),
   };
+}
+
+export async function getMyCompany(clerkUserId: string) {
+  return prisma.company.findUnique({
+    where: { clerkUserId },
+    select: {
+      ...publicCompanySelect,
+      listings: {
+        where: { isActive: true },
+        orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+      },
+    },
+  });
 }
 
 export async function getCompanyById(id: string) {
@@ -89,6 +103,7 @@ export async function createCompany(clerkUserId: string, input: CreateCompanyInp
       yearsActive: input.yearsActive,
       certifications: input.certifications,
       regionsServed: input.regionsServed,
+      purposes: input.purposes,
     },
     select: publicCompanySelect,
   });
@@ -123,6 +138,7 @@ export async function updateCompany(
       ...(input.yearsActive !== undefined ? { yearsActive: input.yearsActive } : {}),
       ...(input.certifications !== undefined ? { certifications: input.certifications } : {}),
       ...(input.regionsServed !== undefined ? { regionsServed: input.regionsServed } : {}),
+      ...(input.purposes !== undefined ? { purposes: input.purposes } : {}),
     },
     select: publicCompanySelect,
   });
