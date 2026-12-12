@@ -3,19 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
-import {
-  AlertCircle,
-  ArrowRight,
-  Building2,
-  Check,
-  CheckCircle2,
-  Inbox,
-  Loader2,
-  RefreshCw,
-  Send,
-  X,
-} from "lucide-react";
-import WorkspaceHeader from "@/components/layout/WorkspaceHeader";
+import { AlertCircle, ArrowRight, CheckCircle2, Inbox, Loader2, RefreshCw, Send } from "lucide-react";
+import ConnectionRequestCard from "@/components/connections/ConnectionRequestCard";
+import { AuthenticatedShell } from "@/components/layout/WorkspaceHeader";
 import { ApiError } from "@/lib/api";
 import type { CompanyProfile } from "@/lib/company";
 import {
@@ -28,16 +18,6 @@ import {
 } from "@/lib/connections";
 
 const PAGE_SIZE = 10;
-
-function statusBadge(status: ConnectionStatus) {
-  if (status === "ACCEPTED") {
-    return "border-emerald-400/40 bg-emerald-500/15 text-emerald-200";
-  }
-  if (status === "DECLINED") {
-    return "border-red-400/40 bg-red-500/15 text-red-200";
-  }
-  return "border-amber-400/40 bg-amber-500/15 text-amber-200";
-}
 
 export default function ConnectionsWorkspace({ company }: { company: CompanyProfile }) {
   const { isLoaded, getToken } = useAuth();
@@ -138,10 +118,12 @@ export default function ConnectionsWorkspace({ company }: { company: CompanyProf
   }
 
   return (
-    <div className="min-h-dvh bg-[#060608] text-[#f5f5f7]">
-      <WorkspaceHeader active="connections" />
-
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-10">
+    <AuthenticatedShell
+      active="connections"
+      companyName={company.name}
+      companyMeta={`${company.city}, ${company.state}`}
+    >
+      <div className="space-y-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
             <p className="break-words text-xs font-semibold uppercase tracking-widest text-indigo-300">
@@ -259,7 +241,9 @@ export default function ConnectionsWorkspace({ company }: { company: CompanyProf
         ) : items.length === 0 ? (
           <div className="rounded-2xl border border-white/10 bg-[#0e0e12] p-8 text-center">
             <h2 className="text-lg font-semibold">
-              {tab === "inbox" ? "No incoming connection requests yet" : "No sent connection requests yet"}
+              {tab === "inbox"
+                ? "No incoming connection requests yet"
+                : "No sent connection requests yet"}
             </h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-white/60">
               {tab === "inbox"
@@ -275,129 +259,16 @@ export default function ConnectionsWorkspace({ company }: { company: CompanyProf
           </div>
         ) : (
           <div className="space-y-4">
-            {items.map((item) => {
-              const partner = tab === "inbox" ? item.senderCompany : item.receiverCompany;
-              const explanations = item.matchSnapshot.explanations ?? [];
-              const canRespond =
-                tab === "inbox" &&
-                item.receiverCompanyId === company.id &&
-                item.status === "PENDING";
-
-              return (
-                <article
-                  key={item.id}
-                  className="min-w-0 rounded-2xl border border-white/10 bg-[#0e0e12] p-4 sm:p-6"
-                >
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span
-                          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusBadge(
-                            item.status
-                          )}`}
-                        >
-                          {item.status}
-                        </span>
-                        <span className="rounded-full border border-emerald-400/35 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
-                          {item.matchScore}% Match Score
-                        </span>
-                      </div>
-
-                      <h3 className="mt-2.5 flex items-center gap-2 break-words text-lg font-semibold text-white">
-                        <Building2 size={16} className="shrink-0 text-indigo-300" />
-                        <span className="min-w-0 break-words">{partner.name}</span>
-                      </h3>
-                      <p className="break-words text-xs text-white/60">
-                        {partner.industry} · {partner.city}, {partner.state} ·{" "}
-                        {partner.certifications.length > 0
-                          ? `Listed certs (Self-reported): ${partner.certifications.join(", ")}`
-                          : "No certifications listed"}
-                      </p>
-                    </div>
-
-                    <div className="shrink-0 text-left text-[11px] text-white/45 sm:text-right">
-                      <div>Sent {new Date(item.createdAt).toLocaleString("en-IN")}</div>
-                      {item.updatedAt !== item.createdAt && (
-                        <div>Updated {new Date(item.updatedAt).toLocaleString("en-IN")}</div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Listing summary */}
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-xl border border-white/10 bg-[#15151b] p-3">
-                      <div className="text-[11px] uppercase tracking-wider text-white/50">
-                        Source {item.sourceListing.type} ({item.senderCompany.name})
-                      </div>
-                      <div className="mt-1 text-sm font-medium text-white">
-                        {item.sourceListing.title}
-                      </div>
-                    </div>
-                    <div className="rounded-xl border border-white/10 bg-[#15151b] p-3">
-                      <div className="text-[11px] uppercase tracking-wider text-white/50">
-                        Target {item.targetListing.type} ({item.receiverCompany.name})
-                      </div>
-                      <div className="mt-1 text-sm font-medium text-white">
-                        {item.targetListing.title}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Intro message */}
-                  <div className="mt-4 rounded-xl border border-white/10 bg-[#0b0b0f] p-3.5">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-white/50">
-                      Introduction Message
-                    </div>
-                    <p className="mt-1 break-words whitespace-pre-wrap text-xs leading-relaxed text-white/85">
-                      {item.introMessage}
-                    </p>
-                  </div>
-
-                  {/* Saved snapshot reasons */}
-                  {explanations.length > 0 && (
-                    <div className="mt-4">
-                      <div className="text-xs font-semibold text-white/75">
-                        Why This Is a Match
-                      </div>
-                      <ul className="mt-1.5 space-y-1">
-                        {explanations.map((reason) => (
-                          <li key={reason} className="flex items-start gap-2 text-xs text-white/70">
-                            <CheckCircle2 size={12} className="mt-0.5 shrink-0 text-emerald-300" />
-                            <span>{reason}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {canRespond && (
-                    <div className="mt-5 flex flex-col-reverse gap-2 border-t border-white/10 pt-4 sm:flex-row sm:flex-wrap sm:justify-end">
-                      <button
-                        type="button"
-                        disabled={respondingId === item.id}
-                        onClick={() => void handleRespond(item, "DECLINED")}
-                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-red-400/35 bg-red-500/10 px-4 py-2.5 text-xs font-semibold text-red-200 hover:bg-red-500/20 disabled:opacity-50 sm:w-auto sm:py-2"
-                      >
-                        <X size={13} /> Decline
-                      </button>
-                      <button
-                        type="button"
-                        disabled={respondingId === item.id}
-                        onClick={() => void handleRespond(item, "ACCEPTED")}
-                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-black hover:bg-white/90 disabled:opacity-50 sm:w-auto sm:py-2"
-                      >
-                        {respondingId === item.id ? (
-                          <Loader2 size={13} className="animate-spin" />
-                        ) : (
-                          <Check size={13} />
-                        )}
-                        Accept Request
-                      </button>
-                    </div>
-                  )}
-                </article>
-              );
-            })}
+            {items.map((item) => (
+              <ConnectionRequestCard
+                key={item.id}
+                item={item}
+                perspective={tab}
+                ownCompanyId={company.id}
+                respondingId={respondingId}
+                onRespond={(row, decision) => void handleRespond(row, decision)}
+              />
+            ))}
 
             {pagination.totalPages > 1 && (
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs text-white/65">
@@ -426,7 +297,7 @@ export default function ConnectionsWorkspace({ company }: { company: CompanyProf
             )}
           </div>
         )}
-      </main>
-    </div>
+      </div>
+    </AuthenticatedShell>
   );
 }

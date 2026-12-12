@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { SignOutButton, UserButton, useAuth } from "@clerk/nextjs";
 import {
   ArrowRight,
   Handshake,
+  LogOut,
   Sparkles,
   Scale,
   FileSearch,
@@ -30,12 +32,17 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import ProductMock from "./ProductMock";
+import { resolveLogoDestination } from "@/lib/navigation";
 import "./landing.css";
 
 const SIGN_IN_HREF = "/sign-in";
 const SIGN_UP_HREF = "/sign-up";
 const DASHBOARD_HREF = "/dashboard";
+const LISTINGS_HREF = "/listings";
+const MATCHES_HREF = "/matches";
+const CONNECTIONS_HREF = "/connections";
 const DEMO_HREF = "/demo";
+const HAS_CLERK_KEY = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 const COPYRIGHT_YEAR = new Date().getFullYear();
 
 type Visual =
@@ -238,6 +245,24 @@ const MATCHING_CRITERIA: MatchingCriterion[] = [
 ];
 
 export default function Landing() {
+  if (!HAS_CLERK_KEY) {
+    return <LandingContent isAuthLoaded isSignedIn={false} />;
+  }
+  return <ClerkAwareLanding />;
+}
+
+function ClerkAwareLanding() {
+  const { isLoaded, userId } = useAuth();
+  return <LandingContent isAuthLoaded={isLoaded} isSignedIn={Boolean(userId)} />;
+}
+
+function LandingContent({
+  isAuthLoaded,
+  isSignedIn,
+}: {
+  isAuthLoaded: boolean;
+  isSignedIn: boolean;
+}) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -249,16 +274,39 @@ export default function Landing() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileMenuOpen]);
 
+  const logoContent = (
+    <>
+      <span className="lp-logo-mark">
+        <Handshake size={13} />
+      </span>
+      DealFlow
+    </>
+  );
+
+  const targetLogoHref = resolveLogoDestination({
+    isLoaded: isAuthLoaded,
+    isSignedIn,
+  });
+
+  const logoElement = !targetLogoHref ? (
+    <span className="lp-logo" aria-label="DealFlow" aria-busy="true">
+      {logoContent}
+    </span>
+  ) : (
+    <Link
+      href={targetLogoHref}
+      className="lp-logo"
+      aria-label={targetLogoHref === DASHBOARD_HREF ? "DealFlow dashboard" : "DealFlow home"}
+    >
+      {logoContent}
+    </Link>
+  );
+
   return (
     <div className="lp">
       <header className="lp-nav">
         <div className="lp-container lp-nav-inner">
-          <a href="#top" className="lp-logo" aria-label="DealFlow home">
-            <span className="lp-logo-mark">
-              <Handshake size={13} />
-            </span>
-            DealFlow
-          </a>
+          {logoElement}
           <nav className="lp-nav-links" aria-label="Primary">
             <a href="#features">Features</a>
             <a href="#walkthrough">Example</a>
@@ -266,15 +314,38 @@ export default function Landing() {
             <a href="#faq">FAQ</a>
           </nav>
           <div className="lp-nav-cta">
-            <Link href={DEMO_HREF} className="lp-link">
-              Explore Demo
-            </Link>
-            <Link href={SIGN_IN_HREF} className="lp-link">
-              Sign In
-            </Link>
-            <Link href={SIGN_UP_HREF} className="lp-btn lp-btn-primary lp-btn-sm">
-              Sign Up
-            </Link>
+            {!isAuthLoaded ? (
+              <div className="lp-nav-skeleton" aria-hidden="true" />
+            ) : isSignedIn ? (
+              <>
+                <Link href={MATCHES_HREF} className="lp-link">
+                  Matches
+                </Link>
+                <Link href={DASHBOARD_HREF} className="lp-btn lp-btn-primary lp-btn-sm">
+                  Dashboard
+                </Link>
+                {HAS_CLERK_KEY && <UserButton />}
+                {HAS_CLERK_KEY && (
+                  <SignOutButton redirectUrl="/">
+                    <button type="button" className="lp-link">
+                      <LogOut size={13} /> Sign out
+                    </button>
+                  </SignOutButton>
+                )}
+              </>
+            ) : (
+              <>
+                <Link href={DEMO_HREF} className="lp-link">
+                  Explore Demo
+                </Link>
+                <Link href={SIGN_IN_HREF} className="lp-link">
+                  Sign In
+                </Link>
+                <Link href={SIGN_UP_HREF} className="lp-btn lp-btn-primary lp-btn-sm">
+                  Sign Up
+                </Link>
+              </>
+            )}
             <button
               type="button"
               className="lp-nav-toggle"
@@ -302,22 +373,73 @@ export default function Landing() {
               <a href="#faq" onClick={() => setMobileMenuOpen(false)}>
                 FAQ
               </a>
+              {isAuthLoaded && isSignedIn && (
+                <>
+                  <Link href={DASHBOARD_HREF} onClick={() => setMobileMenuOpen(false)}>
+                    Dashboard
+                  </Link>
+                  <Link href={LISTINGS_HREF} onClick={() => setMobileMenuOpen(false)}>
+                    Needs &amp; Offers
+                  </Link>
+                  <Link href={MATCHES_HREF} onClick={() => setMobileMenuOpen(false)}>
+                    Matches
+                  </Link>
+                  <Link href={CONNECTIONS_HREF} onClick={() => setMobileMenuOpen(false)}>
+                    Connections
+                  </Link>
+                </>
+              )}
             </nav>
             <div className="lp-mobile-actions">
-              <Link
-                href={DEMO_HREF}
-                onClick={() => setMobileMenuOpen(false)}
-                className="lp-btn lp-btn-ghost lp-btn-sm"
-              >
-                Explore Demo
-              </Link>
-              <Link
-                href={SIGN_IN_HREF}
-                onClick={() => setMobileMenuOpen(false)}
-                className="lp-btn lp-btn-primary lp-btn-sm"
-              >
-                Sign In
-              </Link>
+              {!isAuthLoaded ? (
+                <div className="lp-nav-skeleton" style={{ width: "100%" }} aria-hidden="true" />
+              ) : isSignedIn ? (
+                <>
+                  <Link
+                    href={DASHBOARD_HREF}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="lp-btn lp-btn-primary lp-btn-sm"
+                  >
+                    Dashboard
+                  </Link>
+                  {HAS_CLERK_KEY ? (
+                    <SignOutButton redirectUrl="/">
+                      <button
+                        type="button"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="lp-btn lp-btn-ghost lp-btn-sm"
+                      >
+                        <LogOut size={13} /> Sign out
+                      </button>
+                    </SignOutButton>
+                  ) : (
+                    <Link
+                      href={DEMO_HREF}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="lp-btn lp-btn-ghost lp-btn-sm"
+                    >
+                      Explore Demo
+                    </Link>
+                  )}
+                </>
+              ) : (
+                <>
+                  <Link
+                    href={DEMO_HREF}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="lp-btn lp-btn-ghost lp-btn-sm"
+                  >
+                    Explore Demo
+                  </Link>
+                  <Link
+                    href={SIGN_IN_HREF}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="lp-btn lp-btn-primary lp-btn-sm"
+                  >
+                    Sign In
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         )}
@@ -346,9 +468,15 @@ export default function Landing() {
               <Link href={DEMO_HREF} className="lp-btn lp-btn-primary">
                 <Play size={15} fill="currentColor" /> Explore Demo
               </Link>
-              <Link href={SIGN_UP_HREF} className="lp-btn lp-btn-ghost">
-                Find Business Partners <ArrowRight size={15} />
-              </Link>
+              {isAuthLoaded && (
+                <Link
+                  href={isSignedIn ? DASHBOARD_HREF : SIGN_UP_HREF}
+                  className="lp-btn lp-btn-ghost"
+                >
+                  {isSignedIn ? "Go to Dashboard" : "Find Business Partners"}{" "}
+                  <ArrowRight size={15} />
+                </Link>
+              )}
               <a href="#walkthrough" className="lp-btn lp-btn-ghost">
                 See Example
               </a>
@@ -457,7 +585,7 @@ export default function Landing() {
                 gap: 16,
               }}
             >
-              <div style={{ maxWidth: 680 }}>
+              <div style={{ flex: "1 1 300px", maxWidth: 680, minWidth: 0 }}>
                 <h3 style={{ marginTop: 0 }}>Try Connecting in the Interactive Demo</h3>
                 <p>
                   Inspect matches, see why non-matching businesses were left out, send an edited
@@ -516,11 +644,13 @@ export default function Landing() {
                     >
                       <Icon size={16} />
                     </span>
-                    <div style={{ minWidth: 0, flex: 1 }}>
-                      <strong>{item.label}</strong>
+                    <div className="lp-node-body">
+                      <div className="lp-node-head">
+                        <strong>{item.label}</strong>
+                        <span className="lp-node-io">{item.summary}</span>
+                      </div>
                       <small>{item.description}</small>
                     </div>
-                    <span className="lp-node-io">{item.summary}</span>
                   </div>
                 );
               })}
@@ -561,9 +691,14 @@ export default function Landing() {
               <Link href={DEMO_HREF} className="lp-btn lp-btn-primary">
                 Explore Demo <ArrowRight size={16} />
               </Link>
-              <Link href={SIGN_UP_HREF} className="lp-btn lp-btn-ghost">
-                Create Your Account
-              </Link>
+              {isAuthLoaded && (
+                <Link
+                  href={isSignedIn ? DASHBOARD_HREF : SIGN_UP_HREF}
+                  className="lp-btn lp-btn-ghost"
+                >
+                  {isSignedIn ? "Go to Dashboard" : "Create Your Account"}
+                </Link>
+              )}
             </div>
           </div>
         </section>
@@ -572,12 +707,7 @@ export default function Landing() {
       <footer className="lp-footer">
         <div className="lp-container lp-footer-inner">
           <div className="lp-footer-brand">
-            <a href="#top" className="lp-logo">
-              <span className="lp-logo-mark">
-                <Handshake size={13} />
-              </span>
-              DealFlow
-            </a>
+            {logoElement}
             <p>
               DealFlow helps businesses find the right companies to work with. Share what you need
               or offer, review transparent match reasons, and connect.
@@ -600,15 +730,32 @@ export default function Landing() {
           <div className="lp-footer-col">
             <h4>Platform</h4>
             <ul>
-              <li>
-                <Link href={SIGN_IN_HREF}>Sign In</Link>
-              </li>
-              <li>
-                <Link href={SIGN_UP_HREF}>Sign Up</Link>
-              </li>
-              <li>
-                <Link href={DASHBOARD_HREF}>Dashboard</Link>
-              </li>
+              {!isAuthLoaded ? (
+                <li>
+                  <Link href={DEMO_HREF}>Explore Demo</Link>
+                </li>
+              ) : isSignedIn ? (
+                <>
+                  <li>
+                    <Link href={DASHBOARD_HREF}>Dashboard</Link>
+                  </li>
+                  <li>
+                    <Link href={MATCHES_HREF}>Matches</Link>
+                  </li>
+                  <li>
+                    <Link href={CONNECTIONS_HREF}>Connections</Link>
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li>
+                    <Link href={SIGN_IN_HREF}>Sign In</Link>
+                  </li>
+                  <li>
+                    <Link href={SIGN_UP_HREF}>Sign Up</Link>
+                  </li>
+                </>
+              )}
             </ul>
           </div>
         </div>

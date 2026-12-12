@@ -14,6 +14,7 @@ import {
   type EligibleMatch,
 } from "../src/lib/matches";
 import { fetchEvaluationReport, fetchTrustSummary } from "../src/lib/trust";
+import { resolveLogoDestination } from "../src/lib/navigation";
 
 async function runTests() {
   // 1. Canonical API URL construction (no duplicated /api/v1)
@@ -205,6 +206,25 @@ async function runTests() {
   } finally {
     globalThis.fetch = originalFetch;
   }
+
+  // 5. Logo destination resolution across auth states and demo context
+  assert.equal(resolveLogoDestination({ isLoaded: false, isSignedIn: false }), null);
+  assert.equal(resolveLogoDestination({ isLoaded: false, isSignedIn: true }), null);
+  assert.equal(resolveLogoDestination({ isLoaded: true, isSignedIn: false }), "/");
+  assert.equal(resolveLogoDestination({ isLoaded: true, isSignedIn: true }), "/dashboard");
+  assert.equal(
+    resolveLogoDestination({ isLoaded: false, isSignedIn: false, hrefOverride: "/demo" }),
+    "/demo"
+  );
+  assert.equal(
+    resolveLogoDestination({ isLoaded: true, isSignedIn: true, hrefOverride: "/demo" }),
+    "/demo"
+  );
+  assert.equal(
+    resolveLogoDestination({ isLoaded: true, isSignedIn: true, hrefOverride: "/dashboard" }),
+    "/dashboard"
+  );
+  console.log("LOGO_NAVIGATION_STATES: PASS");
 }
 
 runTests().catch((err) => {

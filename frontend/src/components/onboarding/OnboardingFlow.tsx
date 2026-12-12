@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type KeyboardEvent } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SignOutButton, UserButton, useAuth } from "@clerk/nextjs";
 import {
@@ -10,7 +9,6 @@ import {
   Building2,
   Check,
   CheckCircle2,
-  Handshake,
   Loader2,
   LogOut,
   Plus,
@@ -19,6 +17,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import BrandLogo from "@/components/layout/BrandLogo";
 import { ApiError, apiFetch } from "@/lib/api";
 import {
   BUSINESS_PURPOSE_OPTIONS,
@@ -200,12 +199,7 @@ export default function OnboardingFlow({
     <div className="min-h-dvh bg-[#060608] text-[#f5f5f7]">
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#060608]/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link href="/" className="inline-flex items-center gap-2 font-bold">
-            <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-white text-black">
-              <Handshake size={13} />
-            </span>
-            DealFlow
-          </Link>
+          <BrandLogo hrefOverride="/dashboard" />
           <div className="flex items-center gap-3">
             <UserButton />
             <SignOutButton redirectUrl="/">

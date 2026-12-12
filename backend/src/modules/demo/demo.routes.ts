@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { createRateLimiter, skipInTestEnv } from "../../middleware/rateLimit.js";
 import { validate } from "../../middleware/validate.js";
 import {
   connectionIdParamSchema,
@@ -13,6 +14,15 @@ import {
 } from "./demo.controller.js";
 
 const router = Router();
+
+router.use(
+  createRateLimiter({
+    windowMs: 60_000,
+    maxRequests: 40,
+    message: "Demo rate limit exceeded. Please wait a moment and try again.",
+    skip: skipInTestEnv,
+  })
+);
 
 router.get("/workspace", getDemoWorkspaceHandler);
 router.post(

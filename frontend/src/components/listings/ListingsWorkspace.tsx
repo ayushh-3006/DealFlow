@@ -11,7 +11,7 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
-import WorkspaceHeader from "@/components/layout/WorkspaceHeader";
+import { AuthenticatedShell } from "@/components/layout/WorkspaceHeader";
 import { ApiError, apiFetch } from "@/lib/api";
 import type { BusinessPurpose, CompanyProfile } from "@/lib/company";
 import {
@@ -234,10 +234,12 @@ export default function ListingsWorkspace({
   }
 
   return (
-    <div className="min-h-dvh bg-[#060608] text-[#f5f5f7]">
-      <WorkspaceHeader active="listings" />
-
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:space-y-8 sm:px-6 sm:py-10">
+    <AuthenticatedShell
+      active="listings"
+      companyName={company.name}
+      companyMeta={`${company.city}, ${company.state}`}
+    >
+      <div className="space-y-6 sm:space-y-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
           <div className="min-w-0">
             <p className="break-words text-xs font-semibold uppercase tracking-widest text-indigo-300">
@@ -458,8 +460,8 @@ export default function ListingsWorkspace({
             </div>
           )}
         </section>
-      </main>
-    </div>
+      </div>
+    </AuthenticatedShell>
   );
 }
 

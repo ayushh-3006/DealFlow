@@ -284,9 +284,7 @@ function getOrCreateSession(requestedSessionId?: string): DemoSessionState {
   }
 
   const { listings } = loadSyntheticDataset();
-  const sessionId = requestedSessionId && /^[a-zA-Z0-9_-]{8,64}$/.test(requestedSessionId)
-    ? requestedSessionId
-    : `demo_${randomUUID()}`;
+  const sessionId = `demo_${randomUUID()}`;
 
   const created: DemoSessionState = {
     sessionId,
@@ -503,15 +501,18 @@ export function respondDemoConnection(
 }
 
 export function resetDemoSession(requestedSessionId?: string) {
+  const now = Date.now();
+  pruneExpiredSessions(now);
+
   const { listings } = loadSyntheticDataset();
   const sessionId =
-    requestedSessionId && /^[a-zA-Z0-9_-]{8,64}$/.test(requestedSessionId)
+    requestedSessionId && demoSessions.has(requestedSessionId)
       ? requestedSessionId
       : `demo_${randomUUID()}`;
 
   demoSessions.set(sessionId, {
     sessionId,
-    lastAccessAt: Date.now(),
+    lastAccessAt: now,
     connections: createInitialConnections(listings),
   });
 

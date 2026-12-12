@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { Handshake, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 import ProductMock from "@/components/landing/ProductMock";
+import BrandLogo from "@/components/layout/BrandLogo";
 import "@/components/landing/landing.css";
 
 const COPYRIGHT_YEAR = 2026;
@@ -34,12 +35,7 @@ export default function AuthShell({
     <div className="lp auth-split">
       <section className="auth-form-side">
         <header className="auth-top">
-          <Link href="/" className="lp-logo" aria-label="DealFlow home">
-            <span className="lp-logo-mark">
-              <Handshake size={13} />
-            </span>
-            DealFlow
-          </Link>
+          <BrandLogo className="lp-logo" markClassName="lp-logo-mark" />
           <span className="auth-switch">
             {switchText} <Link href={switchHref}>{switchLabel}</Link>
           </span>

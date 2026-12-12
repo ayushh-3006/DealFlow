@@ -48,6 +48,7 @@ export async function apiFetch<T>(path: string, options: ApiRequestOptions = {})
   const response = await fetch(buildApiUrl(path), {
     ...rest,
     headers: requestHeaders,
+    signal: rest.signal ?? AbortSignal.timeout(20_000),
   });
 
   const payload = (await response.json().catch(() => null)) as

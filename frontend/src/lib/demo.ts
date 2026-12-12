@@ -42,6 +42,7 @@ async function demoFetch<T>(
   const res = await fetch(buildApiUrl(path), {
     ...options,
     headers,
+    signal: options.signal ?? AbortSignal.timeout(20_000),
   });
 
   const payload = (await res.json().catch(() => null)) as
