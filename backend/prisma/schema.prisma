@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ListingType {
+  NEED
+  OFFER
+}
+
+enum PriceBasis {
+  PER_UNIT
+  PER_MONTH
+  PER_VEHICLE_PER_MONTH
+  TOTAL
+}
+
+enum ConnectionStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+model Company {
+  id             String   @id @default(cuid())
+  clerkUserId    String?  @unique
+  name           String
+  industry       String
+  city           String
+  state          String
+  employees      Int
+  yearsActive    Int
+  certifications String[] @default([])
+  regionsServed  String[] @default([])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  listings            Listing[]
+  sentConnections     ConnectionRequest[] @relation("SentConnections")
+  receivedConnections ConnectionRequest[] @relation("ReceivedConnections")
+
+  @@index([industry])
+  @@index([state, city])
+}
+
+model Listing {
+  id                     String      @id @default(cuid())
+  companyId              String
+  type                   ListingType
+  title                  String
+  description            String
+  category               String
+  quantityValue          Float?
+  quantityUnit           String?
+  quantityPeriod         String?
+  minOrderValue          Float?
+  minOrderUnit           String?
+  priceMinInr            Float?
+  priceMaxInr            Float?
+  priceBasis             PriceBasis?
+  regions                String[]    @default([])
+  requiredCertifications String[]    @default([])
+  isActive               Boolean     @default(true)
+  createdAt              DateTime    @default(now())
+  updatedAt              DateTime    @updatedAt
+
+  company           Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  sourceConnections ConnectionRequest[] @relation("SourceListing")
+  targetConnections ConnectionRequest[] @relation("TargetListing")
+
+  @@index([companyId, type, isActive])
+  @@index([type, category, isActive])
+}
+
+model ConnectionRequest {
+  id                String           @id @default(cuid())
+  senderCompanyId   String
+  receiverCompanyId String
+  sourceListingId   String
+  targetListingId   String
+  matchScore        Int
+  matchSnapshot     Json
+  introMessage      String
+  status            ConnectionStatus @default(PENDING)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  senderCompany   Company @relation("SentConnections", fields: [senderCompanyId], references: [id], onDelete: Cascade)
+  receiverCompany Company @relation("ReceivedConnections", fields: [receiverCompanyId], references: [id], onDelete: Cascade)
+  sourceListing   Listing @relation("SourceListing", fields: [sourceListingId], references: [id], onDelete: Cascade)
+  targetListing   Listing @relation("TargetListing", fields: [targetListingId], references: [id], onDelete: Cascade)
+
+  @@unique([senderCompanyId, receiverCompanyId, sourceListingId, targetListingId])
+  @@index([receiverCompanyId, status])
+  @@index([senderCompanyId, status])
+  @@index([sourceListingId])
+  @@index([targetListingId])
+}
