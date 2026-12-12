@@ -11,7 +11,7 @@ import {
 import type { ReactNode } from "react";
 
 /**
- * Static SaaS dashboard preview demonstrating DealFlow's explainable B2B matching:
+ * Illustrative SaaS dashboard preview demonstrating DealFlow's explainable B2B matching:
  * buyer profile & requirement -> recommended supplier with score & reasons -> excluded candidate with reason.
  */
 export default function ProductMock() {
@@ -19,7 +19,7 @@ export default function ProductMock() {
     <div
       className="mock"
       role="img"
-      aria-label="DealFlow matching dashboard preview: Sharma Foods requires food-grade printed pouches; Narmada Flexipack scores 94% with four verified fit reasons, while Vindhya Polyfilms is excluded for missing food-contact certification."
+      aria-label="Illustrative DealFlow matching preview: Sharma Foods requires food-grade printed pouches; Narmada Flexipack qualifies with verified constraint checks, while Coastal Pack Solutions is excluded for missing FSSAI certification, region, and MOQ."
     >
       <div className="mock-bar" aria-hidden="true">
         <div className="mock-dots">
@@ -31,11 +31,11 @@ export default function ProductMock() {
           <span className="mock-logo">DF</span>
           Sharma Foods · Pouch Sourcing
           <span className="mock-saved">
-            <Check size={11} /> 14 suppliers evaluated
+            <Check size={11} /> Illustrative Sample Preview
           </span>
         </div>
         <div className="mock-run">
-          <Sparkles size={10} /> Match Ready
+          <Sparkles size={10} /> Deterministic Fit
         </div>
       </div>
 
@@ -49,13 +49,13 @@ export default function ProductMock() {
             outLabel="Requirement"
             outColor="#818cf8"
           >
-            <div className="mock-label">Active Requirement</div>
+            <div className="mock-label">Active NEED Listing</div>
             <div className="mock-field">
-              Food-grade printed pouches · 25,000 units/mo · Madhya Pradesh · FSSAI required
+              Food-grade printed pouches · 20,000 units/mo · Madhya Pradesh · FSSAI required
             </div>
             <div className="mock-meta">
-              <span>Target: ₹3.20–₹4.10/unit</span>
-              <span>Indore, MP</span>
+              <span>Budget: ₹2.50–₹4.00/unit</span>
+              <span>Bhopal, MP</span>
             </div>
           </MockNode>
 
@@ -65,29 +65,29 @@ export default function ProductMock() {
             accent="#10b981"
             icon={<PackageCheck size={11} />}
             title="Narmada Flexipack"
-            inLabel="Recommended"
-            outLabel="Verified Fit"
+            inLabel="Eligible"
+            outLabel="Ranked #1"
             outColor="#34d399"
           >
             <div className="mock-score-row">
-              <span className="mock-label">Match Score</span>
-              <span className="mock-score-badge">94% Match</span>
+              <span className="mock-label">Deterministic Score</span>
+              <span className="mock-score-badge">71% Match</span>
             </div>
             <div className="mock-score-bar">
-              <span style={{ width: "94%" }} />
+              <span style={{ width: "71%" }} />
             </div>
             <ul className="mock-reasons">
               <li>
-                <CheckCircle2 size={11} /> FSSAI certification verified
+                <CheckCircle2 size={11} /> FSSAI listed (self-reported)
               </li>
               <li>
                 <CheckCircle2 size={11} /> Serves Madhya Pradesh
               </li>
               <li>
-                <CheckCircle2 size={11} /> MOQ meets requirement (10k+)
+                <CheckCircle2 size={11} /> MOQ 10,000 ≤ 20,000 units
               </li>
               <li>
-                <CheckCircle2 size={11} /> Price range overlaps (₹3.45–₹3.95)
+                <CheckCircle2 size={11} /> Price overlaps (₹2.80–₹4.00)
               </li>
             </ul>
           </MockNode>
@@ -97,7 +97,7 @@ export default function ProductMock() {
           <MockNode
             accent="#f87171"
             icon={<ShieldAlert size={11} />}
-            title="Vindhya Polyfilms"
+            title="Coastal Pack Solutions"
             inLabel="Screened"
             outLabel="Excluded"
             outColor="#f87171"
@@ -109,17 +109,19 @@ export default function ProductMock() {
             </div>
             <div className="mock-excluded-box">
               <XCircle size={12} />
-              <span>Missing food-contact certification (FSSAI) required for food-grade pouches.</span>
+              <span>
+                Missing FSSAI certification; does not serve MP; 50,000 MOQ exceeds 20,000 need.
+              </span>
             </div>
             <div className="mock-meta">
-              <span>MOQ &amp; price matched</span>
-              <span>Failed compliance gate</span>
+              <span>3 constraints failed</span>
+              <span>Kept out of rankings</span>
             </div>
           </MockNode>
         </div>
 
         <div className="mock-toast">
-          <Sparkles size={12} /> Top match explained · 4/4 constraints passed · 1 excluded with reason
+          <Sparkles size={12} /> Sample scenario · 4/4 hard gates passed · 1 near-miss excluded
         </div>
       </div>
     </div>

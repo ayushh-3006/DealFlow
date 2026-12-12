@@ -7,6 +7,7 @@ import { AppError, errorHandler, notFoundHandler } from "./middleware/errorHandl
 import authRouter from "./modules/auth/auth.routes.js";
 import companiesRouter from "./modules/companies/companies.routes.js";
 import connectionsRouter from "./modules/connections/connections.routes.js";
+import demoRouter from "./modules/demo/demo.routes.js";
 import evaluationRouter from "./modules/evaluation/evaluation.routes.js";
 import intakeRouter from "./modules/intake/intake.routes.js";
 import listingsRouter from "./modules/listings/listings.routes.js";
@@ -30,7 +31,7 @@ app.use(
       callback(new AppError("CORS origin not allowed", 403));
     },
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Authorization", "Content-Type"],
+    allowedHeaders: ["Authorization", "Content-Type", "x-demo-session"],
     credentials: false,
   })
 );
@@ -47,6 +48,7 @@ app.get("/api/v1/health", (_req, res) => {
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/companies", companiesRouter);
 app.use("/api/v1/connections", connectionsRouter);
+app.use("/api/v1/demo", demoRouter);
 app.use("/api/v1/evaluation", evaluationRouter);
 app.use("/api/v1/intake", intakeRouter);
 app.use("/api/v1/listings", listingsRouter);

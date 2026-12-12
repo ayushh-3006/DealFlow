@@ -19,6 +19,9 @@ import {
   Clock,
   CheckCircle2,
   Send,
+  BarChart3,
+  Info,
+  Play,
   type LucideIcon,
 } from "lucide-react";
 import ProductMock from "./ProductMock";
@@ -26,67 +29,89 @@ import "./landing.css";
 
 const SIGN_IN_HREF = "/sign-in";
 const SIGN_UP_HREF = "/sign-up";
+const DEMO_HREF = "/demo";
 const COPYRIGHT_YEAR = 2026;
 
-type Visual = "twosided" | "scoring" | "intake" | "explanations" | "constraints" | "intro";
+type Visual =
+  | "intake"
+  | "profile"
+  | "scoring"
+  | "explanations"
+  | "trust"
+  | "connections"
+  | "constraints"
+  | "evaluation";
 
-const FEATURES: { icon: LucideIcon; title: string; body: string; wide?: boolean; visual?: Visual }[] = [
-  {
-    icon: Handshake,
-    title: "Two-sided matching",
-    body: "Connect buyers, suppliers, and collaborators based on mutual capability, regional reach, and commercial fit — not keyword directories.",
-    wide: true,
-    visual: "twosided",
-  },
+const FEATURES: { icon: LucideIcon; title: string; body: string; wide?: boolean; visual: Visual }[] = [
   {
     icon: Sparkles,
-    title: "AI-assisted business intake",
-    body: "Describe what your business needs in plain English. DealFlow structures category, volume, region, and compliance automatically.",
+    title: "AI intake with mandatory review before saving",
+    body: "Describe needs or offers in plain English. Groq extracts structured fields and ambiguities into editable draft cards — nothing saves until you confirm.",
+    wide: true,
     visual: "intake",
+  },
+  {
+    icon: Building2,
+    title: "Business profiles & multi-purpose listings",
+    body: "Businesses operate as Buyer, Seller, and/or Collaborator, managing active NEED and OFFER listings with normalized units and INR price bases.",
+    visual: "profile",
   },
   {
     icon: Scale,
     title: "Deterministic scoring engine",
-    body: "Every candidate is ranked using transparent, repeatable commercial criteria so match scores never feel like a black box.",
+    body: "Every eligible match is ranked in pure TypeScript across capability fit, commercial compatibility, quantity headroom, and mutual-fit bonus.",
     visual: "scoring",
   },
   {
     icon: FileSearch,
-    title: "Transparent match explanations",
-    body: "See the exact reasons a partner was recommended — and the specific constraint that excluded non-qualifying businesses.",
+    title: "Match explanations & excluded near-misses",
+    body: "See exact reasons a partner qualified — and why non-qualifying companies were excluded with concrete remediation steps.",
     wide: true,
     visual: "explanations",
   },
   {
-    icon: ShieldCheck,
-    title: "Hard constraint checks",
-    body: "Mandatory certifications, minimum order quantities, and delivery regions act as strict gates before any introduction is suggested.",
+    icon: Info,
+    title: "Transparent trust indicators & disclaimers",
+    body: "Shows profile completeness, years active, and active listing counts while explicitly marking listed certifications as self-reported and unverified.",
     wide: true,
-    visual: "constraints",
+    visual: "trust",
   },
   {
     icon: Send,
-    title: "Meaningful business introductions",
-    body: "Start conversations with a shared summary of why both businesses fit, skipping cold pitches and back-and-forth qualification.",
-    visual: "intro",
+    title: "Connection requests, inbox & accept/decline",
+    body: "Edit your introduction message, snapshot the deterministic match reasons at send time, and accept or decline incoming requests in your inbox.",
+    visual: "connections",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Hard constraint gates",
+    body: "Mandatory certifications, delivery regions, MOQ, capacity, and compatible units/price bases must pass before any partner is ranked.",
+    visual: "constraints",
+  },
+  {
+    icon: BarChart3,
+    title: "Reproducible synthetic evaluation",
+    body: "Measures Precision@5, constraint accuracy, and exclusion decisions on a labelled synthetic dataset — clearly separated from real-world market claims.",
+    wide: true,
+    visual: "evaluation",
   },
 ];
 
 const STEPS: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: MessageSquareText,
-    title: "Describe",
-    body: "Share your business profile and sourcing or partnership requirement in plain English or structured commercial terms.",
+    title: "Describe & Review",
+    body: "Complete company onboarding (Buyer, Seller, Collaborator), then extract NEED/OFFER drafts via AI or structured manual entry.",
   },
   {
     icon: SlidersHorizontal,
-    title: "Match",
-    body: "DealFlow evaluates hard constraints and commercial fit, ranking qualified partners with clear reasons for every inclusion and exclusion.",
+    title: "Match & Explain",
+    body: "DealFlow enforces hard constraint gates, scores eligible partners deterministically, and lists excluded near-misses with reasons.",
   },
   {
     icon: Handshake,
-    title: "Connect",
-    body: "Review the side-by-side fit breakdown and launch a tailored introduction backed by verified commercial alignment.",
+    title: "Connect & Respond",
+    body: "Edit your introduction, send a request with an immutable match snapshot, and accept or decline in the receiving company's inbox.",
   },
 ];
 
@@ -101,25 +126,25 @@ const FAQ = [
   },
   {
     q: "How are match scores calculated?",
-    a: "Match scores are computed by a deterministic TypeScript scoring engine across hard constraints (certifications, region, MOQ) and commercial overlap (pricing, capacity, lead time).",
+    a: "Match scores are computed by a deterministic TypeScript scoring engine across capability fit (35), commercial compatibility (30), quantity/MOQ fit (25), and mutual-fit bonus (10).",
   },
   {
-    q: "Where is AI used in DealFlow?",
-    a: "AI is used strictly for natural-language requirement intake and drafting tailored connection introductions. Core eligibility and scoring remain deterministic and explainable.",
+    q: "Are listed certifications independently verified?",
+    a: "No. DealFlow clearly labels company certifications and profile tenure as self-reported (SELF_REPORTED_UNVERIFIED) and never displays fake verification badges or invented reviews.",
   },
   {
-    q: "Who can use DealFlow?",
-    a: "Buyers looking for vetted suppliers, manufacturers seeking regional distributors, and businesses looking for co-manufacturing or strategic B2B collaborators.",
+    q: "What is the Reviewer Demo?",
+    a: "The Reviewer Demo opens an isolated synthetic workspace for Sharma Foods backed by the real deterministic matching engine and in-memory demo connections — no sign-up required and zero changes to real user data.",
   },
 ];
 
 const CAPABILITIES = [
+  "AI Intake + Review",
   "Two-Sided Fit",
   "Hard Constraints",
-  "Deterministic Scoring",
-  "AI Intake",
   "Exclusion Reasons",
-  "Verified Intros",
+  "Trust Disclaimers",
+  "Connection Inbox",
 ];
 
 interface MatchingCriterion {
@@ -143,15 +168,15 @@ const MATCHING_CRITERIA: MatchingCriterion[] = [
   {
     type: "region",
     label: "Regional Coverage",
-    description: "Verifies active service states, logistics corridors, and hubs",
+    description: "Verifies active service states and Pan India coverage",
     color: "#3b82f6",
     icon: MapPin,
     summary: "Hard Gate",
   },
   {
     type: "compliance",
-    label: "Certifications & Compliance",
-    description: "Checks FSSAI, ISO, BIS, and food-contact standards",
+    label: "Certifications Listed",
+    description: "Checks FSSAI, ISO, and BIS requirements (marked self-reported)",
     color: "#10b981",
     icon: BadgeCheck,
     summary: "Hard Gate",
@@ -159,7 +184,7 @@ const MATCHING_CRITERIA: MatchingCriterion[] = [
   {
     type: "moq",
     label: "MOQ & Volume Fit",
-    description: "Matches minimum order quantities with monthly demand",
+    description: "Matches minimum order quantities with monthly demand (kg ↔ tonnes)",
     color: "#818cf8",
     icon: Package,
     summary: "Hard + Scored",
@@ -167,31 +192,31 @@ const MATCHING_CRITERIA: MatchingCriterion[] = [
   {
     type: "pricing",
     label: "Commercial Price Overlap",
-    description: "Compares buyer target unit cost with supplier quote bands",
+    description: "Compares buyer budget and supplier quote only on compatible bases",
     color: "#34d399",
     icon: IndianRupee,
     summary: "Scored Fit",
   },
   {
     type: "leadtime",
-    label: "Lead Time & SLA",
-    description: "Balances turnaround expectations against production schedules",
+    label: "Unit & Basis Safety",
+    description: "Rejects or flags missing fields instead of assuming compatibility",
     color: "#f59e0b",
     icon: Clock,
-    summary: "Scored Fit",
+    summary: "Strict Gate",
   },
   {
     type: "capacity",
-    label: "Production Capacity",
-    description: "Ensures partner throughput supports recurring orders",
+    label: "Offer Capacity Gate",
+    description: "Ensures stated supplier capacity satisfies requested buyer demand",
     color: "#ec4899",
     icon: Factory,
-    summary: "Verified",
+    summary: "Hard Gate",
   },
   {
     type: "intent",
-    label: "Partnership Intent",
-    description: "Pairs buyers, suppliers, distributors, and collaborators",
+    label: "Mutual-Fit Bonus",
+    description: "Awards +10 bonus when reverse NEED/OFFER fit is also eligible",
     color: "#a78bfa",
     icon: Users,
     summary: "Two-Sided",
@@ -219,16 +244,19 @@ export default function Landing() {
           </a>
           <nav className="lp-nav-links" aria-label="Primary">
             <a href="#features">Features</a>
+            <a href="#walkthrough">Reviewer Guide</a>
             <a href="#how">How it works</a>
-            <a href="#use-cases">Use cases</a>
             <a href="#faq">FAQ</a>
           </nav>
           <div className="lp-nav-cta">
+            <Link href={DEMO_HREF} className="lp-link">
+              Explore Demo
+            </Link>
             <Link href={SIGN_IN_HREF} className="lp-link">
-              Log in
+              Sign in
             </Link>
             <Link href={SIGN_UP_HREF} className="lp-btn lp-btn-primary lp-btn-sm">
-              Get started
+              Sign up
             </Link>
           </div>
         </div>
@@ -239,11 +267,11 @@ export default function Landing() {
         <section className="lp-hero">
           <div className="lp-hero-glow" aria-hidden="true" />
           <div className="lp-container lp-hero-copy">
-            <a href="#preview" className="lp-pill">
-              <span className="lp-pill-tag">DealFlow</span>
+            <Link href={DEMO_HREF} className="lp-pill">
+              <span className="lp-pill-tag">HACKNOVA 2026</span>
               Don&apos;t just find businesses. Find the right business partners.{" "}
               <ArrowRight size={13} />
-            </a>
+            </Link>
             <h1>
               Find the <span className="lp-gradient-text">Right Business Partners.</span> Not Just
               More Businesses.
@@ -254,16 +282,19 @@ export default function Landing() {
               explanations behind every match.
             </p>
             <div className="lp-hero-ctas">
-              <a href="#preview" className="lp-btn lp-btn-primary">
-                Explore Matches <ArrowRight size={16} />
-              </a>
-              <a href="#how" className="lp-btn lp-btn-ghost">
-                See How It Works
+              <Link href={DEMO_HREF} className="lp-btn lp-btn-primary">
+                <Play size={15} fill="currentColor" /> Explore Demo
+              </Link>
+              <Link href={SIGN_UP_HREF} className="lp-btn lp-btn-ghost">
+                Sign Up <ArrowRight size={15} />
+              </Link>
+              <a href="#walkthrough" className="lp-btn lp-btn-ghost">
+                Reviewer Guide
               </a>
             </div>
             <p className="lp-fineprint">
-              <ShieldCheck size={13} /> Explainable match scores · Hard constraint gates · Built for
-              B2B trust
+              <ShieldCheck size={13} /> Instant isolated reviewer sandbox · Explainable match scores
+              · Zero black-box AI ranking
             </p>
           </div>
           <div id="preview" className="lp-container lp-hero-visual">
@@ -273,7 +304,7 @@ export default function Landing() {
 
         {/* Capabilities strip */}
         <section className="lp-container lp-powered" aria-label="Core matching principles">
-          <span>Built on</span>
+          <span>Implemented Stack</span>
           <ul>
             {CAPABILITIES.map((c) => (
               <li key={c}>{c}</li>
@@ -285,17 +316,17 @@ export default function Landing() {
         <section id="features" className="lp-section">
           <div className="lp-container">
             <div className="lp-section-head">
-              <span className="lp-eyebrow">Features</span>
-              <h2>Explainable matching built for real commercial decisions</h2>
+              <span className="lp-eyebrow">Implemented Capabilities</span>
+              <h2>Every step from plain-English intake to partner acceptance</h2>
               <p>
-                Every recommendation shows why a partner fits — and why non-qualifying candidates
-                were filtered out.
+                Previews below show illustrative sample data. Open the Reviewer Demo or sign in to
+                run the live deterministic engine.
               </p>
             </div>
             <div className="lp-bento">
               {FEATURES.map((f) => (
                 <article key={f.title} className={`lp-card ${f.wide ? "lp-card-wide" : ""}`}>
-                  {f.visual && <FeatureVisual kind={f.visual} />}
+                  <FeatureVisual kind={f.visual} />
                   <div className="lp-card-icon">
                     <f.icon size={16} />
                   </div>
@@ -303,6 +334,80 @@ export default function Landing() {
                   <p>{f.body}</p>
                 </article>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Reviewer Guided Walkthrough */}
+        <section id="walkthrough" className="lp-section">
+          <div className="lp-container">
+            <div className="lp-section-head">
+              <span className="lp-eyebrow">HACKNOVA Reviewer Walkthrough</span>
+              <h2>See how Sharma Foods finds the right packaging partner</h2>
+              <p>
+                Walk through our core fictional dataset scenario — and launch the interactive demo
+                with one click.
+              </p>
+            </div>
+            <div className="lp-templates">
+              <ScenarioCard
+                icon={Building2}
+                name="1. Requirement: Sharma Foods"
+                badge="Buyer NEED"
+                body="Needs 20,000 food-grade printed pouches/month in Madhya Pradesh, ₹2.50–₹4.00/unit, with mandatory FSSAI certification."
+                chain={[
+                  ["20k units/mo", "#6366f1"],
+                  ["FSSAI + MP", "#3b82f6"],
+                  ["₹2.50–₹4.00", "#10b981"],
+                ]}
+              />
+              <ScenarioCard
+                icon={CheckCircle2}
+                name="2. Match: Narmada Flexipack"
+                badge="Eligible · 71%"
+                body="Passes all 4 gates: lists FSSAI, serves MP, MOQ 10,000 ≤ 20,000, and ₹2.80–₹5.50 overlaps budget. Ready for connection intro."
+                chain={[
+                  ["4/4 Gates Pass", "#10b981"],
+                  ["Editable Intro", "#3b82f6"],
+                  ["Inbox Accept", "#a78bfa"],
+                ]}
+              />
+              <ScenarioCard
+                icon={ShieldCheck}
+                name="3. Excluded: Coastal Pack"
+                badge="Rejected · 3 Gates"
+                body="Excluded from rankings with explicit reasons: lacks FSSAI (only ISO 9001), serves South India only, and 50,000 MOQ exceeds 20,000."
+                chain={[
+                  ["No FSSAI", "#f87171"],
+                  ["Wrong Region", "#fbbf24"],
+                  ["MOQ > 20k", "#f87171"],
+                ]}
+              />
+            </div>
+
+            <div
+              className="lp-card"
+              style={{
+                marginTop: 18,
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 16,
+              }}
+            >
+              <div style={{ maxWidth: 680 }}>
+                <h3 style={{ marginTop: 0 }}>Synthetic Evaluation &amp; Connection Workflow</h3>
+                <p>
+                  Benchmark metrics (100% Precision@5 across 4 queries, 100% Constraint Accuracy
+                  across 12 cases) are evaluated on an 8-company synthetic dataset, not real-world
+                  market validation. Connection requests save an immutable match snapshot and let
+                  the receiving company Accept or Decline in Inbox.
+                </p>
+              </div>
+              <Link href={DEMO_HREF} className="lp-btn lp-btn-primary">
+                Launch Reviewer Demo <ArrowRight size={15} />
+              </Link>
             </div>
           </div>
         </section>
@@ -326,55 +431,6 @@ export default function Landing() {
                 </li>
               ))}
             </ol>
-          </div>
-        </section>
-
-        {/* Use cases */}
-        <section id="use-cases" className="lp-section">
-          <div className="lp-container">
-            <div className="lp-section-head">
-              <span className="lp-eyebrow">Use cases</span>
-              <h2>Built for every side of B2B commerce</h2>
-              <p>
-                Whether you are sourcing packaging, expanding distribution, or co-manufacturing,
-                fit comes first.
-              </p>
-            </div>
-            <div className="lp-templates">
-              <ScenarioCard
-                icon={Building2}
-                name="Buyer → Supplier"
-                badge="Packaging & Sourcing"
-                body="Match a food brand with FSSAI-certified pouch manufacturers that meet regional delivery, MOQ, and target unit cost."
-                chain={[
-                  ["Sharma Foods", "#6366f1"],
-                  ["4 Constraints", "#3b82f6"],
-                  ["Narmada Flexipack", "#10b981"],
-                ]}
-              />
-              <ScenarioCard
-                icon={Factory}
-                name="Supplier → Distributor"
-                badge="Regional Expansion"
-                body="Connect manufacturers with vetted state-level distributors that already cover cold-chain or retail networks."
-                chain={[
-                  ["Manufacturer", "#10b981"],
-                  ["Region + Capacity", "#f59e0b"],
-                  ["MP Distributor", "#a78bfa"],
-                ]}
-              />
-              <ScenarioCard
-                icon={Users}
-                name="Partner → Collaborator"
-                badge="Co-Manufacturing"
-                body="Discover private-label and contract-manufacturing partners with aligned certifications and spare line capacity."
-                chain={[
-                  ["Brand Brief", "#f59e0b"],
-                  ["Compliance Gate", "#ec4899"],
-                  ["Verified Partner", "#10b981"],
-                ]}
-              />
-            </div>
           </div>
         </section>
 
@@ -436,14 +492,19 @@ export default function Landing() {
         {/* Final CTA */}
         <section className="lp-container lp-final">
           <div className="lp-final-card">
-            <h2>Find your next business partner.</h2>
+            <h2>Explore the live Reviewer Demo or create your company workspace.</h2>
             <p>
               Don&apos;t just find businesses. Find the right business partners — with transparent
               reasons behind every match.
             </p>
-            <a href="#preview" className="lp-btn lp-btn-primary">
-              Explore Matches <ArrowRight size={16} />
-            </a>
+            <div className="lp-hero-ctas" style={{ marginTop: 0 }}>
+              <Link href={DEMO_HREF} className="lp-btn lp-btn-primary">
+                Explore Demo <ArrowRight size={16} />
+              </Link>
+              <Link href={SIGN_UP_HREF} className="lp-btn lp-btn-ghost">
+                Sign Up
+              </Link>
+            </div>
           </div>
         </section>
       </main>
@@ -463,14 +524,15 @@ export default function Landing() {
             <div>
               <h4>Platform</h4>
               <a href="#features">Features</a>
+              <a href="#walkthrough">Reviewer Guide</a>
               <a href="#how">How it works</a>
-              <a href="#use-cases">Use cases</a>
               <a href="#faq">FAQ</a>
             </div>
             <div>
-              <h4>Get Started</h4>
-              <Link href={SIGN_UP_HREF}>Create account</Link>
-              <Link href={SIGN_IN_HREF}>Log in</Link>
+              <h4>Access</h4>
+              <Link href={DEMO_HREF}>Explore Demo</Link>
+              <Link href={SIGN_UP_HREF}>Sign up</Link>
+              <Link href={SIGN_IN_HREF}>Sign in</Link>
             </div>
           </div>
         </div>
@@ -520,32 +582,51 @@ function ScenarioCard({
 }
 
 function FeatureVisual({ kind }: { kind: Visual }) {
-  if (kind === "twosided") {
+  if (kind === "intake") {
     return (
-      <div className="fv fv-wires" aria-hidden="true">
-        {[
-          ["Compliance", "#34d399"],
-          ["Region (MP)", "#818cf8"],
-          ["Price & MOQ", "#fbbf24"],
-        ].map(([label, color]) => (
-          <div key={label} className="fv-wire-row">
-            <span className="fv-port" style={{ background: color }} />
-            <span className="fv-line" style={{ background: color }} />
-            <span className="fv-port" style={{ background: color }} />
-            <span className="fv-wire-label">{label}</span>
+      <div className="fv fv-ai" aria-hidden="true">
+        <div className="fv-prompt">
+          “Need 20k FSSAI pouches/mo in MP; also offer snack co-packing (500 kg MOQ)”
+          <span className="fv-caret" />
+        </div>
+        <div className="fv-chips">
+          <span style={{ ["--c" as string]: "#6366f1" }}>NEED: Pouches</span>
+          <span style={{ ["--c" as string]: "#10b981" }}>OFFER: Co-Packing</span>
+          <span style={{ ["--c" as string]: "#fbbf24" }}>Review &amp; Edit Before Saving</span>
+        </div>
+      </div>
+    );
+  }
+  if (kind === "profile") {
+    return (
+      <div className="fv fv-rerun" aria-hidden="true">
+        <div className="fv-rr-row fv-rr-reused">
+          <span className="fv-dot fv-success" />
+          Purposes: Buyer · Seller · Collaborator
+        </div>
+        <div className="fv-rr-row fv-rr-active">
+          <span className="fv-dot fv-success" />
+          NEED &amp; OFFER Listings
+          <span className="fv-rr-btn">Active</span>
+        </div>
+      </div>
+    );
+  }
+  if (kind === "scoring") {
+    return (
+      <div className="fv fv-parallel" aria-hidden="true">
+        {[80, 73, 84].map((w, i) => (
+          <div key={i} className="fv-bar">
+            <span style={{ width: `${w}%`, animationDelay: `${i * 0.35}s` }} />
           </div>
         ))}
-        <div className="fv-refuse">
-          Vindhya Polyfilms excluded: missing food-contact certification.
-        </div>
       </div>
     );
   }
   if (kind === "explanations") {
     const rows: [string, string, string, string][] = [
-      ["Narmada Flexipack", "success", "FSSAI · MP · MOQ · Price", "94%"],
-      ["Malwa Packaging", "success", "FSSAI · MP · Higher MOQ", "86%"],
-      ["Vindhya Polyfilms", "partial", "Missing FSSAI certification", "Excluded"],
+      ["Narmada Flexipack", "success", "FSSAI · MP · MOQ 10k · ₹2.8–₹4", "71%"],
+      ["Coastal Pack", "partial", "No FSSAI · Wrong Region · MOQ 50k", "Excluded"],
     ];
     return (
       <div className="fv fv-history" aria-hidden="true">
@@ -563,59 +644,68 @@ function FeatureVisual({ kind }: { kind: Visual }) {
       </div>
     );
   }
-  if (kind === "constraints") {
+  if (kind === "trust") {
     return (
       <div className="fv fv-rerun" aria-hidden="true">
         <div className="fv-rr-row fv-rr-reused">
           <span className="fv-dot fv-success" />
-          FSSAI food-contact gate
-          <span className="fv-rr-tag">required</span>
+          Profile Completeness: 100% · 9 yrs active
         </div>
         <div className="fv-rr-row fv-rr-active">
           <span className="fv-dot fv-partial" />
-          MOQ &amp; Madhya Pradesh delivery
-          <span className="fv-rr-btn">4 / 4 verified</span>
+          FSSAI listed
+          <span className="fv-rr-tag">SELF_REPORTED_UNVERIFIED</span>
         </div>
       </div>
     );
   }
-  if (kind === "intro") {
+  if (kind === "connections") {
     return (
       <div className="fv fv-rerun" aria-hidden="true">
         <div className="fv-rr-row fv-rr-reused">
           <span className="fv-dot fv-success" />
-          Fit summary attached
-          <span className="fv-rr-tag">94% match</span>
+          Immutable match snapshot saved
+          <span className="fv-rr-tag">PENDING</span>
         </div>
         <div className="fv-rr-row fv-rr-active">
-          <span className="fv-rr-spin" />
-          Draft intro to Narmada Flexipack
-          <span className="fv-rr-btn">Send Intro</span>
+          <span className="fv-dot fv-success" />
+          Receiver Inbox
+          <span className="fv-rr-btn">Accept / Decline</span>
         </div>
       </div>
     );
   }
-  if (kind === "scoring") {
+  if (kind === "constraints") {
     return (
-      <div className="fv fv-parallel" aria-hidden="true">
-        {[94, 88, 91].map((w, i) => (
-          <div key={i} className="fv-bar">
-            <span style={{ width: `${w}%`, animationDelay: `${i * 0.35}s` }} />
+      <div className="fv fv-wires" aria-hidden="true">
+        {[
+          ["Certs & Region", "#34d399"],
+          ["MOQ & Units", "#818cf8"],
+        ].map(([label, color]) => (
+          <div key={label} className="fv-wire-row">
+            <span className="fv-port" style={{ background: color }} />
+            <span className="fv-line" style={{ background: color }} />
+            <span className="fv-port" style={{ background: color }} />
+            <span className="fv-wire-label">{label}</span>
           </div>
         ))}
+        <div className="fv-refuse">Missing fields never assumed compatible.</div>
       </div>
     );
   }
   return (
-    <div className="fv fv-ai" aria-hidden="true">
-      <div className="fv-prompt">
-        “Need 25,000 food-grade printed pouches/mo in MP with FSSAI”
-        <span className="fv-caret" />
+    <div className="fv fv-history" aria-hidden="true">
+      <div className="fv-run">
+        <span className="fv-dot fv-success" />
+        <strong>Precision@5 (Synthetic)</strong>
+        <span className="fv-run-meta">4 seeded queries · Top-1 hit</span>
+        <span className="fv-run-time">100%</span>
       </div>
-      <div className="fv-chips">
-        <span style={{ ["--c" as string]: "#6366f1" }}>Pouches</span>
-        <span style={{ ["--c" as string]: "#3b82f6" }}>MP</span>
-        <span style={{ ["--c" as string]: "#10b981" }}>FSSAI</span>
+      <div className="fv-run">
+        <span className="fv-dot fv-success" />
+        <strong>Constraint Accuracy</strong>
+        <span className="fv-run-meta">12 labelled cases · 8/8 exclusions</span>
+        <span className="fv-run-time">100%</span>
       </div>
     </div>
   );

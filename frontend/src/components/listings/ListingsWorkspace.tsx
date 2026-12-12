@@ -1,20 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { SignOutButton, UserButton, useAuth } from "@clerk/nextjs";
+import { useAuth } from "@clerk/nextjs";
 import {
   AlertTriangle,
-  ArrowLeft,
   Check,
   CheckCircle2,
-  Handshake,
   Loader2,
-  LogOut,
   PackagePlus,
   Sparkles,
   Trash2,
 } from "lucide-react";
+import WorkspaceHeader from "@/components/layout/WorkspaceHeader";
 import { ApiError, apiFetch } from "@/lib/api";
 import type { BusinessPurpose, CompanyProfile } from "@/lib/company";
 import {
@@ -238,35 +235,7 @@ export default function ListingsWorkspace({
 
   return (
     <div className="min-h-dvh bg-[#060608] text-[#f5f5f7]">
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#060608]/80 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-6">
-          <div className="flex items-center gap-4">
-            <Link href="/" className="inline-flex items-center gap-2 font-bold">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-white text-black">
-                <Handshake size={13} />
-              </span>
-              DealFlow
-            </Link>
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-1 text-xs text-white/60 hover:text-white"
-            >
-              <ArrowLeft size={13} /> Dashboard
-            </Link>
-          </div>
-          <div className="flex items-center gap-3">
-            <UserButton />
-            <SignOutButton redirectUrl="/">
-              <button
-                type="button"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-white/85 hover:bg-white/10"
-              >
-                <LogOut size={13} /> Sign out
-              </button>
-            </SignOutButton>
-          </div>
-        </div>
-      </header>
+      <WorkspaceHeader active="listings" />
 
       <main className="mx-auto max-w-5xl space-y-8 px-6 py-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
