@@ -5,6 +5,7 @@ import { env } from "./config/env.js";
 import { clerkAuthMiddleware } from "./middleware/auth.js";
 import { AppError, errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { createRateLimiter, skipInTestEnv } from "./middleware/rateLimit.js";
+import assistantRouter from "./modules/assistant/assistant.routes.js";
 import authRouter from "./modules/auth/auth.routes.js";
 import companiesRouter from "./modules/companies/companies.routes.js";
 import connectionsRouter from "./modules/connections/connections.routes.js";
@@ -55,6 +56,7 @@ app.get("/api/v1/health", (_req, res) => {
   });
 });
 
+app.use("/api/v1/assistant", assistantRouter);
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/companies", companiesRouter);
 app.use("/api/v1/connections", connectionsRouter);

@@ -15,6 +15,10 @@ import {
 } from "../src/lib/matches";
 import { fetchEvaluationReport, fetchTrustSummary } from "../src/lib/trust";
 import { resolveLogoDestination } from "../src/lib/navigation";
+import {
+  ASSISTANT_SUGGESTED_QUESTIONS,
+  askDealFlowAssistant,
+} from "../src/lib/assistant";
 
 async function runTests() {
   // 1. Canonical API URL construction (no duplicated /api/v1)
@@ -203,6 +207,32 @@ async function runTests() {
       throw new Error("noop");
     }));
     console.log("API_CLIENT_PATHS_AND_HEADERS: PASS");
+
+    // Public AI assistant helper sends POST /api/v1/assistant/chat without Bearer header
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const headers = (init?.headers ?? {}) as Record<string, string>;
+      assert.equal(url, "http://localhost:5000/api/v1/assistant/chat");
+      assert.equal(init?.method, "POST");
+      assert.equal(headers.Authorization, undefined);
+      return new Response(
+        JSON.stringify({
+          success: true,
+          data: { reply: "DealFlow matches B2B businesses.", model: "openai/gpt-oss-20b" },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }) as typeof fetch;
+
+    assert.deepEqual([...ASSISTANT_SUGGESTED_QUESTIONS], [
+      "What is DealFlow?",
+      "How does matching work?",
+      "Why was a company excluded?",
+      "How can I connect with a business?",
+    ]);
+    const assistantRes = await askDealFlowAssistant("What is DealFlow?", []);
+    assert.equal(assistantRes.reply, "DealFlow matches B2B businesses.");
+    console.log("ASSISTANT_HELPER: PASS");
   } finally {
     globalThis.fetch = originalFetch;
   }

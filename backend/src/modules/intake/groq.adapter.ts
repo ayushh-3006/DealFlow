@@ -74,10 +74,20 @@ interface GroqChatCompletionResponse {
   }>;
 }
 
-export async function extractListingsWithGroq(text: string): Promise<ExtractedIntakeResult> {
+export interface GroqChatMessage {
+  role: "system" | "user" | "assistant";
+  content: string;
+}
+
+export async function requestGroqChatCompletion(options: {
+  messages: GroqChatMessage[];
+  temperature?: number;
+  maxTokens?: number;
+  jsonObject?: boolean;
+}): Promise<string> {
   if (!env.GROQ_API_KEY) {
     throw new AppError(
-      "AI intake service is not configured (GROQ_API_KEY is required). Use manual listing creation instead.",
+      "AI service is not configured (GROQ_API_KEY is required).",
       503
     );
   }
@@ -92,31 +102,49 @@ export async function extractListingsWithGroq(text: string): Promise<ExtractedIn
       },
       body: JSON.stringify({
         model: env.GROQ_MODEL,
-        temperature: 0.1,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          {
-            role: "user",
-            content: `<business_description>\n${text.replace(/<\/?business_description>/gi, "")}\n</business_description>`,
-          },
-        ],
+        temperature: options.temperature ?? 0.2,
+        ...(options.maxTokens ? { max_tokens: options.maxTokens } : {}),
+        ...(options.jsonObject ? { response_format: { type: "json_object" } } : {}),
+        messages: options.messages,
       }),
       signal: AbortSignal.timeout(15000),
     });
   } catch {
-    throw new AppError("AI intake provider request failed or timed out", 502);
+    throw new AppError("AI provider request failed or timed out", 502);
   }
 
   if (!response.ok) {
-    throw new AppError(`AI intake provider returned HTTP ${response.status}`, 502);
+    throw new AppError(`AI provider returned HTTP ${response.status}`, 502);
   }
 
   const payload = (await response.json().catch(() => null)) as GroqChatCompletionResponse | null;
   const content = payload?.choices?.[0]?.message?.content;
   if (!content || typeof content !== "string") {
-    throw new AppError("AI intake provider returned an empty response", 502);
+    throw new AppError("AI provider returned an empty response", 502);
   }
+
+  return content.trim();
+}
+
+export async function extractListingsWithGroq(text: string): Promise<ExtractedIntakeResult> {
+  if (!env.GROQ_API_KEY) {
+    throw new AppError(
+      "AI intake service is not configured (GROQ_API_KEY is required). Use manual listing creation instead.",
+      503
+    );
+  }
+
+  const content = await requestGroqChatCompletion({
+    temperature: 0.1,
+    jsonObject: true,
+    messages: [
+      { role: "system", content: SYSTEM_PROMPT },
+      {
+        role: "user",
+        content: `<business_description>\n${text.replace(/<\/?business_description>/gi, "")}\n</business_description>`,
+      },
+    ],
+  });
 
   return parseAndValidateIntakePayload(content);
 }

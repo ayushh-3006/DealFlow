@@ -32,6 +32,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import ProductMock from "./ProductMock";
+import DealFlowAssistant from "./DealFlowAssistant";
 import { resolveLogoDestination } from "@/lib/navigation";
 import "./landing.css";
 
@@ -764,6 +765,7 @@ function LandingContent({
           <span>Sample companies and benchmark metrics use synthetic demo data.</span>
         </div>
       </footer>
+      <DealFlowAssistant />
     </div>
   );
 }
