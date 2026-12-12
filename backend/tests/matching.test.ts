@@ -260,26 +260,26 @@ async function runTests() {
   );
   console.log("SCENARIO_2_MALWA_TO_SHARMA: PASS");
 
-  // Scenario 3: Vindhya Logistics (c005) NEED -> RouteGrid Technologies (c006)
-  // On raw seed data (missing vehicle count), engine must NOT silently assume compatibility;
-  // when quantityValue: 80 vehicles is provided, it must qualify!
+  // Scenario 3: Vindhya Logistics (c005) NEED (80 vehicles) -> RouteGrid Technologies (c006)
+  // Seeded c005-need-1 now has 80 vehicles -> eligible; missing vehicle count must still fail!
   const vindhyaMatches = await getMatchesForCompanyId("c005");
-  const routeGridExcluded = vindhyaMatches.excludedMatches.find(
-    (m) => m.targetCompany.id === "c006"
+  const routeGridMatch = vindhyaMatches.eligibleMatches.find(
+    (m) => m.direction === "NEED_TO_OFFER" && m.targetCompany.id === "c006"
   );
-  assert.ok(routeGridExcluded);
-  assert.equal(routeGridExcluded.primaryFailedConstraint, "PRICE_BASIS_MISMATCH");
+  assert.ok(routeGridMatch);
+  assert.equal(routeGridMatch.sourceListing.quantityValue, 80);
+  assert.equal(routeGridMatch.sourceListing.quantityUnit, "vehicles");
 
-  const vindhyaWithVehicles = runDeterministicMatching(vindhyaMatches.company, [
+  const vindhyaWithoutVehicles = runDeterministicMatching(vindhyaMatches.company, [
     {
-      ...routeGridExcluded.sourceListing,
-      quantityValue: 80,
-      quantityUnit: "vehicles",
+      ...routeGridMatch.sourceListing,
+      quantityValue: null,
+      quantityUnit: null,
     },
-    routeGridExcluded.targetListing,
+    routeGridMatch.targetListing,
   ]);
-  assert.equal(vindhyaWithVehicles.eligibleMatches.length, 1);
-  assert.equal(vindhyaWithVehicles.eligibleMatches[0].targetCompany.id, "c006");
+  assert.equal(vindhyaWithoutVehicles.eligibleMatches.length, 0);
+  assert.equal(vindhyaWithoutVehicles.excludedMatches[0].primaryFailedConstraint, "PRICE_BASIS_MISMATCH");
   console.log("SCENARIO_3_VINDHYA_TO_ROUTEGRID: PASS");
 
   // Scenario 4: Narmada Flexipack (c002) NEED -> PolyFilm Industries (c008)

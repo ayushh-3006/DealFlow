@@ -57,6 +57,21 @@ function parseQuantityString(raw?: string): ParsedQuantity {
   };
 }
 
+function parseNeedQuantity(need: RawNeed): ParsedQuantity {
+  if (need.quantity) {
+    return parseQuantityString(need.quantity);
+  }
+  const vehicleMatch = need.description.match(/\b(\d+)\s+vehicles\b/i);
+  if (vehicleMatch) {
+    return {
+      value: Number(vehicleMatch[1]),
+      unit: "vehicles",
+      period: null,
+    };
+  }
+  return { value: null, unit: null, period: null };
+}
+
 function parseOfferPrice(offer: RawOffer): {
   priceMinInr: number | null;
   priceMaxInr: number | null;
@@ -209,7 +224,7 @@ async function main(): Promise<void> {
 
     for (const [index, need] of company.needs.entries()) {
       const listingId = `${company.id}-need-${index + 1}`;
-      const qty = parseQuantityString(need.quantity);
+      const qty = parseNeedQuantity(need);
       const budget = parseNeedBudget(need);
       const category = inferCategory(need.title, company.industry);
       const regions = need.delivery_region ? [need.delivery_region] : [];

@@ -1,4 +1,9 @@
 import {
+  buildPublicTrustIndicators,
+  type ActiveListingCounts,
+  type PublicTrustIndicators,
+} from "../trust/trust.indicators.js";
+import {
   areCategoriesOrTopicsRelated,
   evaluateNeedAgainstOffer,
   tokenizeText,
@@ -136,6 +141,26 @@ export function runDeterministicMatching(
     return mutualCache.get(partnerId) ?? [];
   };
 
+  const listingCountsByCompany = new Map<string, ActiveListingCounts>();
+  for (const item of allListings) {
+    if (!item.isActive) continue;
+    const current = listingCountsByCompany.get(item.companyId) ?? { total: 0, needs: 0, offers: 0 };
+    current.total += 1;
+    if (item.type === "NEED") current.needs += 1;
+    else current.offers += 1;
+    listingCountsByCompany.set(item.companyId, current);
+  }
+
+  const trustCache = new Map<string, PublicTrustIndicators>();
+  const getTrustIndicators = (company: MatchCompany): PublicTrustIndicators => {
+    const cached = trustCache.get(company.id);
+    if (cached) return cached;
+    const counts = listingCountsByCompany.get(company.id) ?? { total: 0, needs: 0, offers: 0 };
+    const built = buildPublicTrustIndicators(company, counts);
+    trustCache.set(company.id, built);
+    return built;
+  };
+
   function evaluateDirection(
     direction: MatchDirection,
     sourceListing: MatchListing,
@@ -168,6 +193,7 @@ export function runDeterministicMatching(
         direction,
         sourceListing,
         targetCompany: targetListing.company,
+        targetTrustIndicators: getTrustIndicators(targetListing.company),
         targetListing,
         score: scoreBreakdown.total,
         scoreBreakdown,
@@ -181,6 +207,7 @@ export function runDeterministicMatching(
         direction,
         sourceListing,
         targetCompany: targetListing.company,
+        targetTrustIndicators: getTrustIndicators(targetListing.company),
         targetListing,
         primaryFailedConstraint: primary.code,
         failedConstraints: evaluation.failedConstraints,

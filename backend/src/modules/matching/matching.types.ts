@@ -1,4 +1,5 @@
 import type { BusinessPurpose, ListingType, PriceBasis } from "../../generated/prisma/client.js";
+import type { PublicTrustIndicators } from "../trust/trust.indicators.js";
 
 export const MATCHING_WEIGHTS = {
   needCapabilityFit: 35,
@@ -90,6 +91,7 @@ export interface EligibleMatch {
   direction: MatchDirection;
   sourceListing: MatchListing;
   targetCompany: MatchCompany;
+  targetTrustIndicators: PublicTrustIndicators;
   targetListing: MatchListing;
   score: number;
   scoreBreakdown: ScoreBreakdown;
@@ -102,6 +104,7 @@ export interface ExcludedMatch {
   direction: MatchDirection;
   sourceListing: MatchListing;
   targetCompany: MatchCompany;
+  targetTrustIndicators: PublicTrustIndicators;
   targetListing: MatchListing;
   primaryFailedConstraint: ConstraintCode;
   failedConstraints: FailedConstraint[];
